@@ -17,7 +17,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.mossener.dailyhexagram.ui.theme.XuanPaperPalette
+import io.github.mossener.dailyhexagram.ui.theme.XuanColors
 
 /**
  * Vermilion seal mark echoing the prototype's Li trigram stamp (`#9B442E` badge with cream bars).
@@ -27,12 +27,13 @@ fun BrandSealIcon(
     modifier: Modifier = Modifier,
     size: Dp = 36.dp,
 ) {
+    val colors = XuanColors
     val shape = RoundedCornerShape(5.dp)
     Box(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(XuanPaperPalette.Seal)
+            .background(colors.brandSealBg)
             .border(1.dp, Color(0x1A000000), shape)
             .padding(size * 0.18f),
         contentAlignment = Alignment.Center,
@@ -40,7 +41,7 @@ fun BrandSealIcon(
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = this.size.width
             val h = this.size.height
-            val barColor = Color(0xFFFFF8E8)
+            val barColor = colors.brandSealBar
             val barHeight = h * (3f / 16f)
 
             // Top solid bar (M3 4h18v3H3z mapped to 18x16 inner box)

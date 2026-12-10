@@ -16,6 +16,7 @@ object XuanPaperPalette {
     val LightPine = Color(0xFFE9EEE5)
     val Seal = Color(0xFF9B442E)
     val SealDark = Color(0xFF763321)
+    val OnSeal = Color(0xFFFFFAF1)
     val Sand = Color(0xFFF0E9D8)
 
     val NavActiveBg = Color(0xFFEDF1E6)
@@ -58,10 +59,24 @@ object XuanPaperPalette {
     val TagBadText = Color(0xFF8A3F31)
     val TagNeutralBg = Color(0xFFECEEE7)
     val TagNeutralText = Color(0xFF465348)
+
+    val BrandSealBg = Seal
+    val BrandSealBar = Color(0xFFFFF8E8)
+
+    val DayDefaultBg = Color(0xFFF7F7EF)
+    val DaySelectedBg = Color(0xFFF6EBDF)
+    val DayFutureBg = Color(0xFFFAFAF4)
+    val DayFutureText = Color(0xFF7D8378)
+    val RecordBoxBg = Color(0xFFEFF2E8)
+    val ChipBg = Color(0xFFFBFBF4)
+    val ChipSelectedBg = Color(0xFFE8EEE2)
+    val ChipSelectedBorder = Color(0xFF87977E)
+    val ChipSelectedText = Color(0xFF294B33)
 }
 
 @Immutable
 data class XuanPaperColors(
+    val isDark: Boolean = false,
     val paper: Color = XuanPaperPalette.Paper,
     val surface: Color = XuanPaperPalette.Surface,
     val headerSurface: Color = XuanPaperPalette.HeaderSurface,
@@ -73,7 +88,54 @@ data class XuanPaperColors(
     val lightPine: Color = XuanPaperPalette.LightPine,
     val seal: Color = XuanPaperPalette.Seal,
     val sealDark: Color = XuanPaperPalette.SealDark,
+    val onSeal: Color = XuanPaperPalette.OnSeal,
     val sand: Color = XuanPaperPalette.Sand,
+    val navActiveBg: Color = XuanPaperPalette.NavActiveBg,
+    val navActiveInk: Color = XuanPaperPalette.NavActiveInk,
+    val heroText: Color = XuanPaperPalette.HeroText,
+    val heroMeta: Color = XuanPaperPalette.HeroMeta,
+    val heroStateBorder: Color = XuanPaperPalette.HeroStateBorder,
+    val heroStateDot: Color = XuanPaperPalette.HeroStateDot,
+    val heroTrigrams: Color = XuanPaperPalette.HeroTrigrams,
+    val heroYaoLink: Color = XuanPaperPalette.HeroYaoLink,
+    val heroSummaryTitle: Color = XuanPaperPalette.HeroSummaryTitle,
+    val heroSummaryBody: Color = XuanPaperPalette.HeroSummaryBody,
+    val heroSummaryDivider: Color = XuanPaperPalette.HeroSummaryDivider,
+    val heroContour: Color = XuanPaperPalette.HeroContour,
+    val figureBg: Color = XuanPaperPalette.FigureBg,
+    val figureBorder: Color = XuanPaperPalette.FigureBorder,
+    val figureTitle: Color = XuanPaperPalette.FigureTitle,
+    val figureCaption: Color = XuanPaperPalette.FigureCaption,
+    val figureInkLine: Color = XuanPaperPalette.FigureInkLine,
+    val figureLineName: Color = XuanPaperPalette.FigureLineName,
+    val figurePressedBg: Color = XuanPaperPalette.FigurePressedBg,
+    val sourceBannerBg: Color = XuanPaperPalette.SourceBannerBg,
+    val sourceBannerBorder: Color = XuanPaperPalette.SourceBannerBorder,
+    val sourceBannerText: Color = XuanPaperPalette.SourceBannerText,
+    val tabTrackBg: Color = XuanPaperPalette.TabTrackBg,
+    val tabSelectedBorder: Color = XuanPaperPalette.TabSelectedBorder,
+    val subtleDivider: Color = XuanPaperPalette.SubtleDivider,
+    val dashedDivider: Color = XuanPaperPalette.DashedDivider,
+    val searchBorder: Color = XuanPaperPalette.SearchBorder,
+    val tagGoodBg: Color = XuanPaperPalette.TagGoodBg,
+    val tagGoodText: Color = XuanPaperPalette.TagGoodText,
+    val tagSmallBg: Color = XuanPaperPalette.TagSmallBg,
+    val tagSmallText: Color = XuanPaperPalette.TagSmallText,
+    val tagBadBg: Color = XuanPaperPalette.TagBadBg,
+    val tagBadText: Color = XuanPaperPalette.TagBadText,
+    val tagNeutralBg: Color = XuanPaperPalette.TagNeutralBg,
+    val tagNeutralText: Color = XuanPaperPalette.TagNeutralText,
+    val brandSealBg: Color = XuanPaperPalette.BrandSealBg,
+    val brandSealBar: Color = XuanPaperPalette.BrandSealBar,
+    val dayDefaultBg: Color = XuanPaperPalette.DayDefaultBg,
+    val daySelectedBg: Color = XuanPaperPalette.DaySelectedBg,
+    val dayFutureBg: Color = XuanPaperPalette.DayFutureBg,
+    val dayFutureText: Color = XuanPaperPalette.DayFutureText,
+    val recordBoxBg: Color = XuanPaperPalette.RecordBoxBg,
+    val chipBg: Color = XuanPaperPalette.ChipBg,
+    val chipSelectedBg: Color = XuanPaperPalette.ChipSelectedBg,
+    val chipSelectedBorder: Color = XuanPaperPalette.ChipSelectedBorder,
+    val chipSelectedText: Color = XuanPaperPalette.ChipSelectedText,
 )
 
 val LocalXuanColors = staticCompositionLocalOf { XuanPaperColors() }

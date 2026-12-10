@@ -344,6 +344,7 @@ fun JournalEditorCard(
                 unfocusedBorderColor = CalendarPalette.Line,
                 focusedTextColor = CalendarPalette.Ink,
                 unfocusedTextColor = CalendarPalette.Ink,
+                cursorColor = CalendarPalette.Seal,
             ),
             shape = RoundedCornerShape(5.dp),
             maxLines = 8,
@@ -376,7 +377,7 @@ fun JournalEditorCard(
                 shape = RoundedCornerShape(5.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = CalendarPalette.Seal,
-                    contentColor = Color(0xFFFFFAF1),
+                    contentColor = CalendarPalette.OnSeal,
                 ),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                 modifier = Modifier.heightIn(min = 48.dp),
