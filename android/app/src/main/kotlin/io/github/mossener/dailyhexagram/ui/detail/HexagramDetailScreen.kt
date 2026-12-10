@@ -52,11 +52,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -64,8 +70,8 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -104,15 +110,19 @@ fun HexagramDetailScreen(
 ) {
     val scrollState = rememberScrollState()
     var yaociTopY by remember { mutableIntStateOf(0) }
+    var handledTopTrigger by remember { mutableIntStateOf(scrollToTopTrigger) }
+    var handledYaociTrigger by remember { mutableIntStateOf(scrollToYaociTrigger) }
 
     LaunchedEffect(scrollToTopTrigger) {
-        if (scrollToTopTrigger > 0) {
+        if (scrollToTopTrigger > handledTopTrigger) {
+            handledTopTrigger = scrollToTopTrigger
             scrollState.scrollTo(0)
         }
     }
 
     LaunchedEffect(scrollToYaociTrigger) {
-        if (scrollToYaociTrigger > 0) {
+        if (scrollToYaociTrigger > handledYaociTrigger) {
+            handledYaociTrigger = scrollToYaociTrigger
             scrollState.animateScrollTo(yaociTopY)
         }
     }
@@ -185,106 +195,133 @@ private fun DetailLeadHeader(
         else -> "读此卦的原文、六爻与关联卦。"
     }
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+    val largeFont = LocalDensity.current.fontScale >= 1.35f
+
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val stackVertically = largeFont && maxWidth < 400.dp
+        val leadInfo: @Composable (Modifier) -> Unit = { colModifier ->
+            Column(
+                modifier = colModifier,
+                verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
-                Icon(
-                    imageVector = YiIcons.Calendar,
-                    contentDescription = null,
-                    tint = XuanPaperPalette.Seal,
-                    modifier = Modifier.size(14.dp),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = YiIcons.Calendar,
+                        contentDescription = null,
+                        tint = XuanPaperPalette.Seal,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = detail.contextDateLabel,
+                        color = XuanPaperPalette.Seal,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Text(
+                    text = title,
+                    color = XuanPaperPalette.Ink,
+                    style = MaterialTheme.typography.displaySmall,
+                    modifier = Modifier.semantics { heading() },
                 )
                 Text(
-                    text = detail.contextDateLabel,
-                    color = XuanPaperPalette.Seal,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    text = note,
+                    color = XuanPaperPalette.Slate,
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
-            Text(
-                text = title,
-                color = XuanPaperPalette.Ink,
-                style = MaterialTheme.typography.displaySmall,
-            )
-            Text(
-                text = note,
-                color = XuanPaperPalette.Slate,
-                style = MaterialTheme.typography.bodySmall,
-            )
+        }
+        val leadAction: @Composable () -> Unit = {
+            when {
+                detail.isNormalTodayView && detail.activeNode is TrailNode.Sample -> {
+                    Button(
+                        onClick = onDrawToday,
+                        shape = RoundedCornerShape(6.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = XuanPaperPalette.Seal,
+                            contentColor = Color(0xFFFFFAF1),
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = YiIcons.Draw,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("起今日卦", fontSize = 13.sp, maxLines = 1)
+                    }
+                }
+
+                detail.isNormalTodayView && detail.activeNode is TrailNode.Daily -> {
+                    Button(
+                        onClick = onGoToJournalToday,
+                        shape = RoundedCornerShape(6.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = XuanPaperPalette.Seal,
+                            contentColor = Color(0xFFFFFAF1),
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = YiIcons.Pen,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("写今日手记", fontSize = 13.sp, maxLines = 1)
+                    }
+                }
+
+                else -> {
+                    OutlinedButton(
+                        onClick = onReturnToToday,
+                        shape = RoundedCornerShape(6.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        border = BorderStroke(1.dp, XuanPaperPalette.Line),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = XuanPaperPalette.Surface,
+                            contentColor = XuanPaperPalette.Ink,
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = YiIcons.Today,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("回到今日", fontSize = 13.sp, maxLines = 1)
+                    }
+                }
+            }
         }
 
-        when {
-            detail.isNormalTodayView && detail.activeNode is TrailNode.Sample -> {
-                Button(
-                    onClick = onDrawToday,
-                    shape = RoundedCornerShape(6.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = XuanPaperPalette.Seal,
-                        contentColor = Color(0xFFFFFAF1),
-                    ),
-                ) {
-                    Icon(
-                        imageVector = YiIcons.Draw,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("起今日卦", fontSize = 13.sp, maxLines = 1)
-                }
+        if (stackVertically) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                leadInfo(Modifier.fillMaxWidth())
+                leadAction()
             }
-
-            detail.isNormalTodayView && detail.activeNode is TrailNode.Daily -> {
-                Button(
-                    onClick = onGoToJournalToday,
-                    shape = RoundedCornerShape(6.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = XuanPaperPalette.Seal,
-                        contentColor = Color(0xFFFFFAF1),
-                    ),
-                ) {
-                    Icon(
-                        imageVector = YiIcons.Pen,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("写今日手记", fontSize = 13.sp, maxLines = 1)
-                }
-            }
-
-            else -> {
-                OutlinedButton(
-                    onClick = onReturnToToday,
-                    shape = RoundedCornerShape(6.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
-                    border = BorderStroke(1.dp, XuanPaperPalette.Line),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = XuanPaperPalette.Surface,
-                        contentColor = XuanPaperPalette.Ink,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = YiIcons.Today,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("回到今日", fontSize = 13.sp, maxLines = 1)
-                }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                leadInfo(
+                    Modifier
+                        .weight(1f)
+                        .padding(end = 10.dp),
+                )
+                leadAction()
             }
         }
     }
@@ -341,6 +378,8 @@ private fun SourcePathBanner(
         else -> return
     }
 
+    val largeFont = LocalDensity.current.fontScale >= 1.35f
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -349,53 +388,82 @@ private fun SourcePathBanner(
         color = XuanPaperPalette.SourceBannerBg,
         border = BorderStroke(1.dp, XuanPaperPalette.SourceBannerBorder),
     ) {
-        Row(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Text(
-                    text = title,
-                    color = XuanPaperPalette.SourceBannerText,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                )
-                Text(
-                    text = desc,
-                    color = XuanPaperPalette.SourceBannerText,
-                    fontSize = 12.sp,
-                    lineHeight = 18.sp,
-                )
+            val stackBanner = largeFont && maxWidth < 380.dp
+            val bannerText: @Composable (Modifier) -> Unit = { colModifier ->
+                Column(
+                    modifier = colModifier.semantics(mergeDescendants = true) {
+                        liveRegion = LiveRegionMode.Polite
+                    },
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = title,
+                        color = XuanPaperPalette.SourceBannerText,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                    )
+                    Text(
+                        text = desc,
+                        color = XuanPaperPalette.SourceBannerText,
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp,
+                    )
+                }
             }
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(4.dp))
-                    .clickable(role = Role.Button, onClick = onPopBack)
-                    .padding(horizontal = 6.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Icon(
-                    imageVector = YiIcons.Back,
-                    contentDescription = null,
-                    tint = XuanPaperPalette.Seal,
-                    modifier = Modifier.size(14.dp),
-                )
-                Text(
-                    text = backLabel,
-                    color = XuanPaperPalette.Seal,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                )
+            val bannerBack: @Composable () -> Unit = {
+                Row(
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .widthIn(min = 48.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .clickable(role = Role.Button, onClick = onPopBack)
+                        .semantics { contentDescription = backLabel }
+                        .padding(horizontal = 6.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        imageVector = YiIcons.Back,
+                        contentDescription = null,
+                        tint = XuanPaperPalette.Seal,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = backLabel,
+                        color = XuanPaperPalette.Seal,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                        maxLines = 1,
+                    )
+                }
+            }
+
+            if (stackBanner) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    bannerText(Modifier.fillMaxWidth())
+                    bannerBack()
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    bannerText(
+                        Modifier
+                            .weight(1f)
+                            .padding(end = 10.dp),
+                    )
+                    bannerBack()
+                }
             }
         }
     }
@@ -438,8 +506,9 @@ private fun HeroHexagramCard(
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            val largeFont = LocalDensity.current.fontScale >= 1.35f
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val stackVertically = maxWidth < 240.dp
+                val stackVertically = maxWidth < 250.dp || (largeFont && maxWidth < 360.dp)
                 if (stackVertically) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         HeroIntroSection(
@@ -529,6 +598,15 @@ private fun HeroIntroSection(
             verticalArrangement = Arrangement.spacedBy(4.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
+            val liveAnnouncement = buildString {
+                append(stateLabel)
+                append("，")
+                append(hexagram.title)
+                if (!shownDayGrade.isNullOrBlank()) {
+                    append("，日签 · ")
+                    append(shownDayGrade)
+                }
+            }
             Row(
                 modifier = Modifier
                     .border(
@@ -536,6 +614,10 @@ private fun HeroIntroSection(
                         color = XuanPaperPalette.HeroStateBorder,
                         shape = RoundedCornerShape(4.dp),
                     )
+                    .semantics(mergeDescendants = true) {
+                        liveRegion = LiveRegionMode.Polite
+                        contentDescription = liveAnnouncement
+                    }
                     .padding(horizontal = 7.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -571,7 +653,9 @@ private fun HeroIntroSection(
             fontWeight = FontWeight.Bold,
             fontSize = 32.sp,
             lineHeight = 40.sp,
-            modifier = Modifier.testTag("hero_hexagram_title"),
+            modifier = Modifier
+                .semantics { heading() }
+                .testTag("hero_hexagram_title"),
         )
 
         Text(
@@ -581,34 +665,41 @@ private fun HeroIntroSection(
         )
 
         val underlineColor = XuanPaperPalette.HeroYaoLink.copy(alpha = 0.5f)
-        Row(
+        Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(3.dp))
+                .heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(4.dp))
                 .clickable(role = Role.Button, onClick = onExpandYaociAndScroll)
-                .padding(vertical = 4.dp)
-                .drawBehind {
-                    val y = size.height - 2.dp.toPx()
-                    drawLine(
-                        color = underlineColor,
-                        start = Offset(0f, y),
-                        end = Offset(size.width, y),
-                        strokeWidth = 1.dp.toPx(),
-                    )
-                },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                .padding(horizontal = 4.dp),
+            contentAlignment = Alignment.CenterStart,
         ) {
-            Text(
-                text = "读六爻爻辞",
-                color = XuanPaperPalette.HeroYaoLink,
-                fontSize = 13.sp,
-            )
-            Icon(
-                imageVector = YiIcons.Down,
-                contentDescription = null,
-                tint = XuanPaperPalette.HeroYaoLink,
-                modifier = Modifier.size(13.dp),
-            )
+            Row(
+                modifier = Modifier
+                    .padding(vertical = 4.dp)
+                    .drawBehind {
+                        val y = size.height - 2.dp.toPx()
+                        drawLine(
+                            color = underlineColor,
+                            start = Offset(0f, y),
+                            end = Offset(size.width, y),
+                            strokeWidth = 1.dp.toPx(),
+                        )
+                    },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = "读六爻爻辞",
+                    color = XuanPaperPalette.HeroYaoLink,
+                    fontSize = 13.sp,
+                )
+                Icon(
+                    imageVector = YiIcons.Down,
+                    contentDescription = null,
+                    tint = XuanPaperPalette.HeroYaoLink,
+                    modifier = Modifier.size(13.dp),
+                )
+            }
         }
     }
 }
@@ -647,52 +738,66 @@ private fun FourReadingsCard(
                     text = "四种解读",
                     color = XuanPaperPalette.Ink,
                     style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.semantics { heading() },
                 )
             }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(XuanPaperPalette.TabTrackBg)
-                    .padding(3.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                ReadingMethod.entries.forEach { method ->
-                    val isSelected = detail.selectedMethod == method
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 42.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(if (isSelected) XuanPaperPalette.Surface else Color.Transparent)
-                            .then(
-                                if (isSelected) {
-                                    Modifier.border(
-                                        1.dp,
-                                        XuanPaperPalette.TabSelectedBorder,
-                                        RoundedCornerShape(4.dp),
+            val largeFont = LocalDensity.current.fontScale >= 1.35f
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val twoRows = largeFont && maxWidth < 380.dp
+                val tabRows = if (twoRows) ReadingMethod.entries.chunked(2) else listOf(ReadingMethod.entries)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(XuanPaperPalette.TabTrackBg)
+                        .padding(3.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    tabRows.forEach { rowMethods ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            rowMethods.forEach { method ->
+                                val isSelected = detail.selectedMethod == method
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp)
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .background(if (isSelected) XuanPaperPalette.Surface else Color.Transparent)
+                                        .then(
+                                            if (isSelected) {
+                                                Modifier.border(
+                                                    1.dp,
+                                                    XuanPaperPalette.TabSelectedBorder,
+                                                    RoundedCornerShape(4.dp),
+                                                )
+                                            } else {
+                                                Modifier
+                                            },
+                                        )
+                                        .clickable { onSelectMethod(method) }
+                                        .semantics {
+                                            selected = isSelected
+                                            role = Role.Tab
+                                        }
+                                        .padding(horizontal = 4.dp, vertical = 4.dp)
+                                        .testTag("reading_tab_${method.name}"),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = method.label,
+                                        color = if (isSelected) XuanPaperPalette.Seal else XuanPaperPalette.Slate,
+                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                        fontSize = 13.sp,
+                                        textAlign = TextAlign.Center,
+                                        maxLines = 2,
                                     )
-                                } else {
-                                    Modifier
-                                },
-                            )
-                            .clickable { onSelectMethod(method) }
-                            .semantics {
-                                selected = isSelected
-                                role = Role.Tab
+                                }
                             }
-                            .testTag("reading_tab_${method.name}"),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = method.label,
-                            color = if (isSelected) XuanPaperPalette.Seal else XuanPaperPalette.Slate,
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                            fontSize = 13.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        }
                     }
                 }
             }
@@ -797,9 +902,13 @@ private fun FourReadingsCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(4.dp))
                         .clickable(role = Role.Button) { sourcesExpanded = !sourcesExpanded }
-                        .padding(vertical = 4.dp),
+                        .semantics {
+                            stateDescription = if (sourcesExpanded) "已展开" else "已收起"
+                        }
+                        .padding(vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -922,6 +1031,7 @@ private fun FourReadingsCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun YaociCard(
     detail: ActiveDetailState,
@@ -948,45 +1058,54 @@ private fun YaociCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = 48.dp)
                     .clickable(role = Role.Button, onClick = onToggle)
+                    .semantics {
+                        stateDescription = if (detail.yaociExpanded) "已展开" else "已收起"
+                    }
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                FlowRow(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        imageVector = YiIcons.Lines,
-                        contentDescription = null,
-                        tint = XuanPaperPalette.Seal,
-                        modifier = Modifier.size(19.dp),
-                    )
-                    Text(
-                        text = "六爻爻辞",
-                        color = XuanPaperPalette.Ink,
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = YiIcons.Lines,
+                            contentDescription = null,
+                            tint = XuanPaperPalette.Seal,
+                            modifier = Modifier.size(19.dp),
+                        )
+                        Text(
+                            text = "六爻爻辞",
+                            color = XuanPaperPalette.Ink,
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                    }
                     Text(
                         text = "初爻至上爻",
                         color = XuanPaperPalette.Muted,
                         fontSize = 12.sp,
                     )
-                    Icon(
-                        imageVector = YiIcons.Down,
-                        contentDescription = if (detail.yaociExpanded) "收起六爻爻辞" else "展开六爻爻辞",
-                        tint = XuanPaperPalette.Muted,
-                        modifier = Modifier
-                            .size(15.dp)
-                            .rotate(if (detail.yaociExpanded) 180f else 0f),
-                    )
                 }
+                Icon(
+                    imageVector = YiIcons.Down,
+                    contentDescription = if (detail.yaociExpanded) "收起六爻爻辞" else "展开六爻爻辞",
+                    tint = XuanPaperPalette.Muted,
+                    modifier = Modifier
+                        .size(15.dp)
+                        .rotate(if (detail.yaociExpanded) 180f else 0f),
+                )
             }
 
             AnimatedVisibility(visible = detail.yaociExpanded) {
@@ -1104,6 +1223,7 @@ private fun RelatedHexagramsCard(
                     text = "关联卦",
                     color = XuanPaperPalette.Ink,
                     style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.semantics { heading() },
                 )
             }
 
@@ -1117,6 +1237,7 @@ private fun RelatedHexagramsCard(
                         .heightIn(min = 56.dp)
                         .clip(RoundedCornerShape(4.dp))
                         .clickable(role = Role.Button) { onOpenRelation(kind) }
+                        .semantics(mergeDescendants = true) {}
                         .padding(vertical = 8.dp)
                         .testTag("related_${kind.name}"),
                     horizontalArrangement = Arrangement.SpaceBetween,

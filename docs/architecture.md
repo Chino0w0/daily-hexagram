@@ -4,7 +4,7 @@
 
 | 职责 | HTML 原型 | Android 方案与现状 |
 | --- | --- | --- |
-| 界面与导航 | 今日、卦库、日历共用一套卦详情；浏览的卦与记录的本卦分开 | **已实现（P2–P3）**：单 Activity（`MainActivity`）+ Kotlin / Jetpack Compose，三个顶层目的地（`TODAY` / `LIBRARY` / `CALENDAR`）与 `XuanPaperTheme`，共用 `HexagramDetailScreen` 与 `CalendarScreen`。`DailyHexagramViewModel` 与 `CalendarViewModel` 通过 `SavedStateHandle` 恢复页签、推导栈、检索词、选日、读法、爻辞展开与未落盘草稿，并通过 `DailyRecordPort` 接入 Room。 |
+| 界面与导航 | 今日、卦库、日历共用一套卦详情；浏览的卦与记录的本卦分开 | **已实现（P2–P4）**：单 Activity（`MainActivity`）+ Kotlin / Jetpack Compose，三个顶层目的地（`TODAY` / `LIBRARY` / `CALENDAR`）与 `XuanPaperTheme`，共用 `HexagramDetailScreen` 与 `CalendarScreen`。`DailyHexagramApp` 绑定系统 `BackHandler` 与 `SourcePathBanner` 逐层回退一致，`DailyHexagramViewModel` 与 `CalendarViewModel` 通过 `SavedStateHandle` 恢复页签、推导栈、检索词、选日、读法、爻辞展开与未落盘草稿，并通过 `DailyRecordPort` 接入 Room。 |
 | 卦形与变换 | `src/engine.js`：文王序、上下卦、翻爻、互综错、查名 | **已实现（P1）**：`:core-yi`（`io.github.mossener.dailyhexagram.core`）无 Android 依赖纯 Kotlin JVM 实现 `HexagramEngine`、`HexagramSearch`、`Trigram` 与领域模型，由同一组卦序、变换与检索样例做 JUnit 5 对等测试。 |
 | 内容与检索 | `src/readings.js`：静态卦文、爻辞、白话和卦评；64 条索引在内存检索 | **已实现（P1）**：随包 UTF-8 JSON 资源 `hexagrams_v1.json` 经 `ContentBundleParser` 解析，`:app` 的 `ReadingRepository`（`io.github.mossener.dailyhexagram.data.content`）线程安全缓存并提供 O(1) 按卦号/爻形检索。 |
 | 一天一卦 | 明确点起卦才写入本地日期、本卦及当日卦评；回看只读 | **已实现（P3）**：`DailyRepository`（`data.repository`）通过 `Mutex` + Room `withTransaction` 按 `localDate` 读取或首次写入，使用 `SecureHexagramRandomizer` 等概率抽取 1..64；并发点击返回同一已有结果，且保留当日更早写入的感受与自评。 |
@@ -80,4 +80,11 @@ android/                                Multi-module Gradle 工程（Gradle 8.13
 
 ## 验收边界
 
-原型可以验证内容覆盖、爻位方向、页面跳转、日期归属和浏览器存储。后续真机另验：系统返回键、进程重建、午夜恢复、Room 并发首次写入、系统字体放大和 TalkBack 读序。直接打开本地文件时，不同浏览器的存储策略可能不同；清除浏览器数据或换设备后，原型手记不会自动迁移。
+HTML 原型可验证内容覆盖、爻位方向、页面跳转、日期归属与浏览器存储（`node tests/engine.cjs`、`node tests/readings.cjs`、`node scripts/build.mjs --check` 及 `tests/browser_smoke.py`）；直接打开本地文件时，不同浏览器的存储策略可能不同，清除浏览器数据或换设备后，原型手记不会自动迁移。
+
+Android 首版（P1–P4）已完成离线真机/模拟器与本地构建全链路验收证据：
+- **系统返回栈**：`DailyHexagramApp` 内 `BackHandler` 与 `SourcePathBanner` 统一逐层回退（`Relation`/`Flip` → `Catalog` 返回 `LIBRARY` / `Record` 返回 `CALENDAR` 并保留 `selectedDate` → 根视图交还系统退出），由 `BackHandlerAndA11yTest` 与 `DailyHexagramE2ETest` 实机验证。
+- **无障碍、大字体与窄屏适配**：`HexagramDiagram`、`CalendarGrid`、`FourReadingsCard`、`YaociCard` 与 `JournalEditorCard` 均满足 `>=48dp` 触控目标、`heading()` 标题语义与 `LiveRegionMode.Polite` 状态播报（起卦/翻爻/保存），并锁定爻按钮（`翻转初爻，初九，阳爻`）与日格（`2026-12-10，天火同人，日签吉，有手记，今天`）TalkBack 读序；在 `320dp`/`360dp` 窄屏与 `fontScale = 2.0f`（200% 字体）下通过 `BackHandlerAndA11yTest` 无裁剪、无重叠校验。
+- **Room 迁移与并发写入**：`DailyHexagramMigrationTest`（`MigrationTestHelper` + `schemas/.../1.json`）验证 v1 表结构创建、可空与非空行写入及重开完整性；`DailyRepositoryConcurrencyTest` 验证 10 协程并发 `drawToday()` 仅抽一次且保留预写手记。
+- **跨午夜切换与进程重建**：`DateRolloverTest` 与 `SavedStateRecoveryTest` 覆盖跨年/跨日重置与草稿恢复；`DailyHexagramE2ETest`（`ActivityScenario.recreate()`）及 API 35 模拟器 `adb shell am kill` 验证进程重建后当日卦、自评与手记完整保留。
+- **离线零网络权限与 Release 混淆构建**：`ManifestPermissionAuditTest` 解析 Debug 与 Release 合并后的 `AndroidManifest.xml`，断言零 `android.permission.INTERNET` 且无多余权限；`proguard-rules.pro` 加固 `kotlinx.serialization`、Room 与 Compose 规则，配合飞行模式冷启动（`adb shell cmd connectivity airplane-mode enable`）与 `:app:assembleRelease`（R8 混淆压缩）通过验证。

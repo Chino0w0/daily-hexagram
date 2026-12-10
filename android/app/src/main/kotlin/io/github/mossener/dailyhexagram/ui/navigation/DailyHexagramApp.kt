@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -31,6 +32,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -86,6 +89,9 @@ fun DailyHexagramApp(
         uiState.trail.firstOrNull() is TrailNode.Record
 
     BackHandler(enabled = canPopBack) {
+        if (uiState.currentTab == AppDestination.CALENDAR) {
+            calendarViewModel.flushDraft()
+        }
         viewModel.popBack()
     }
 
@@ -178,6 +184,7 @@ private fun XuanBrandTopBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(min = 48.dp)
                 .clickable(role = Role.Button, onClick = onBrandClick)
                 .semantics { contentDescription = "一日一卦，返回今日" }
                 .padding(horizontal = 16.dp, vertical = 10.dp),
@@ -241,8 +248,11 @@ private fun XuanBottomNavigationBar(
                         Text(
                             text = destination.label,
                             fontSize = 11.sp,
+                            lineHeight = 13.sp,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                            maxLines = 1,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     },
                     colors = NavigationBarItemDefaults.colors(

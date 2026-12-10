@@ -44,7 +44,7 @@ node scripts/build.mjs --check
 
 可选的[浏览器验收脚本](tests/browser_smoke.py)会在独立浏览器配置中逐卦检查四栏与爻辞，并验证查卦、翻爻、跨日期记录和手记刷新。已安装 Python Playwright 与 Chrome 时，运行 `python tests/browser_smoke.py index.html --channel chrome`。
 
-## Android 工程与单源典籍管线（P0）
+## Android 工程构建、测试与离线安装（P0–P4）
 
 Android 工程位于 [`android/`](android/)，与 HTML 原型共享同一份 `src/engine.js` 与 `src/readings.js` 典籍数据：
 
@@ -55,10 +55,22 @@ Android 工程位于 [`android/`](android/)，与 HTML 原型共享同一份 `sr
 | `android/core-yi/` | 纯 JVM Kotlin 模块（`:core-yi`，无 Android 依赖），承载卦序、位运算与变换核心 |
 | `android/app/` | Android Compose 应用模块（`:app`，包名 `io.github.mossener.dailyhexagram`，`minSdk = 26`、`compileSdk = 35`、`targetSdk = 35`，零网络权限） |
 
-生成与校验 Android 资源、运行 P0 Gradle 测试与 Debug 构建：
+生成与校验单源典籍资源、运行 JVM 与单元测试、Lint 检查及 Release R8 构建：
 
 ```sh
-node tools/export_android_assets.mjs
 node tools/export_android_assets.mjs --check
-cd android && .\gradlew.bat :core-yi:test :app:testDebugUnitTest :app:assembleDebug
+cd android && .\gradlew.bat :core-yi:test :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+```
+
+在已连接的 Android 8+ 设备或 API 35 模拟器上运行 Room 迁移测试与全量端到端测试（`DailyHexagramMigrationTest` + `DailyHexagramE2ETest`）：
+
+```sh
+cd android && .\gradlew.bat :app:connectedDebugAndroidTest
+```
+
+离线安装 Debug APK（或先自行签名 `android/app/build/outputs/apk/release/app-release-unsigned.apk` 后安装 Release 包）：
+
+```sh
+cd android && .\gradlew.bat :app:assembleDebug
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
