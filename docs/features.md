@@ -25,8 +25,10 @@
    - `HexagramEngineTest`（JUnit 5）：8×8 八卦矩阵、384 次单爻翻转与可逆性、64 组互综错对称性、同人/屯/既济/乾示例、17 组简繁/序数/Unicode/上下卦检索、越界与无效输入、爻位标签与去前缀；
    - `ReadingsParityTest`（JUnit 5）：校验 `hexagrams_v1.json` 64 卦、384 条爻辞、乾坤用辞、无网页标记残留、64 条唯一总结、河洛四档（15/20/11/18）与日历三档（15/20/29）、`heluoSource` 区分；
    - `ReadingRepositoryTest`（Robolectric + JUnit 4）：校验从 Android `AssetManager` 懒加载并缓存 `hexagrams_v1.json`。
-2. **每日记录（P2 待实施）**：接入日期与随机源、Room 唯一日期约束、月历和感受编辑；验证杀进程重启、跨月、跨午夜与离线。
-3. **卦详情与检索（P3–P4 待实施）**：完成移动端一屏概览、四种读法、六爻阅读、翻爻和互综错浏览；返回能保留来源上下文。
-4. **桌面微件、提醒与真机验收（P5 待实施）**：在小屏和放大字体下检查可读性与触控；检查 TalkBack、系统返回键和数据库升级后手记仍可读。
+2. **宣纸水墨主题、共享卦详情与卦库检索（P2 已完成）**：已完成 `XuanPaperTheme`、`HexagramDiagram`（`5 downTo 0`、`>=48dp` 可点爻行与 TalkBack 语义）、共享 `HexagramDetailScreen`（Lead 区、`SourcePathBanner`、松烟深绿 Hero 卡片、四栏解读与 `https://` 出处链接、`0..5` 可折叠爻辞与用九/用六、互综错关联卦）、`LibraryScreen`（64 卦双列网格、实时多写法检索、返回保留查询与滚动位置）与三标签导航壳层（`Catalog`/`Record` 保持原标签高亮）。P2 验证用例：
+   - `TrailStackAndViewModelTest`：同人示例 → `drawToday()` → 展开六爻 → 翻初九得 33 遁 / 翻九五得 30 离 → 互 44 姤 / 综 14 大有 / 错 7 师 → `popBack()` 回退 → 在卦库翻阅不覆盖当日本卦；
+   - `DetailAndLibraryUiTest`（Robolectric Compose UI）：验证卦图自上而下、爻辞自下而上（及乾坤用九/用六）、四栏切换、同人三步体验、以及检索 `13`、`第十三卦`、`䷘`、`错误名字`（空态提示）。
+3. **每日记录与日历手记（P3 待实施）**：接入日期与随机源、Room 唯一日期约束、月历和感受编辑；验证杀进程重启、跨月、跨午夜与离线。
+4. **桌面微件、提醒与真机验收（P4–P5 待实施）**：在小屏和放大字体下检查可读性与触控；检查 TalkBack、系统返回键和数据库升级后手记仍可读。
 
-当前已交付 HTML 原型与 P0–P1 Android 核心引擎/离线数据层，完整 Android UI 与安装包将在后续阶段合入。数据导出、备份和同步没有计入首版承诺；如后续需要，可单独设计。
+当前已交付 HTML 原型与 P0–P2 Android 引擎/典籍数据/Compose 详情与卦库界面，Room 日历持久化、微件与安装包将在后续阶段合入。数据导出、备份和同步没有计入首版承诺；如后续需要，可单独设计。

@@ -1,29 +1,49 @@
 package io.github.mossener.dailyhexagram
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import io.github.mossener.dailyhexagram.core.HexagramEngine
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import io.github.mossener.dailyhexagram.data.content.ReadingRepository
+import io.github.mossener.dailyhexagram.ui.navigation.DailyHexagramApp
+import io.github.mossener.dailyhexagram.ui.navigation.DailyHexagramViewModel
+import io.github.mossener.dailyhexagram.ui.navigation.InMemoryDailyRecordPort
+import io.github.mossener.dailyhexagram.ui.theme.XuanPaperTheme
 
 class MainActivity : ComponentActivity() {
+    private val viewModel: DailyHexagramViewModel by viewModels {
+        val readingRepository = ReadingRepository(applicationContext)
+        val dailyRecordPort = InMemoryDailyRecordPort(readingRepository)
+        DailyHexagramViewModel.Factory(
+            readingRepository = readingRepository,
+            dailyRecordPort = dailyRecordPort,
+        )
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(
+                Color.parseColor("#FCFBF5"),
+                Color.parseColor("#FCFBF5"),
+            ),
+            navigationBarStyle = SystemBarStyle.light(
+                Color.parseColor("#FCFBF5"),
+                Color.parseColor("#FCFBF5"),
+            ),
+        )
         super.onCreate(savedInstanceState)
-        val sampleTitle = HexagramEngine.get(13)?.title ?: "天火同人"
         setContent {
-            MaterialTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(text = "一日一卦 · $sampleTitle")
-                    }
-                }
+            XuanPaperTheme {
+                DailyHexagramApp(viewModel = viewModel)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.refreshDateIfNeeded()
     }
 }
