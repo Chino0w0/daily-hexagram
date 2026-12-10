@@ -23,6 +23,10 @@ class ManifestPermissionAuditTest {
 
         val allowedPermissions = setOf(
             "io.github.mossener.dailyhexagram.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            "android.permission.WAKE_LOCK",
+            "android.permission.ACCESS_NETWORK_STATE",
+            "android.permission.RECEIVE_BOOT_COMPLETED",
+            "android.permission.FOREGROUND_SERVICE",
         )
 
         for ((variant, manifestFile) in manifests) {
