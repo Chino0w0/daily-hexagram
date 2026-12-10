@@ -4,11 +4,11 @@
 
 | 职责 | HTML 原型 | Android 方案与现状 |
 | --- | --- | --- |
-| 界面与导航 | 今日、卦库、日历共用一套卦详情；浏览的卦与记录的本卦分开 | **已实现（P2）**：单 Activity（`MainActivity`）+ Kotlin / Jetpack Compose，三个顶层目的地（`TODAY` / `LIBRARY` / `CALENDAR`）与 `XuanPaperTheme`，共用 `HexagramDetailScreen`。`DailyHexagramViewModel` 维护 `TrailNode` 推导栈、阅读标签与检索状态，并通过 `DailyRecordPort` 与存储层解耦（P2 内存桩，P3 接 Room）。 |
+| 界面与导航 | 今日、卦库、日历共用一套卦详情；浏览的卦与记录的本卦分开 | **已实现（P2–P3）**：单 Activity（`MainActivity`）+ Kotlin / Jetpack Compose，三个顶层目的地（`TODAY` / `LIBRARY` / `CALENDAR`）与 `XuanPaperTheme`，共用 `HexagramDetailScreen` 与 `CalendarScreen`。`DailyHexagramViewModel` 与 `CalendarViewModel` 通过 `SavedStateHandle` 恢复页签、推导栈、检索词、选日、读法、爻辞展开与未落盘草稿，并通过 `DailyRecordPort` 接入 Room。 |
 | 卦形与变换 | `src/engine.js`：文王序、上下卦、翻爻、互综错、查名 | **已实现（P1）**：`:core-yi`（`io.github.mossener.dailyhexagram.core`）无 Android 依赖纯 Kotlin JVM 实现 `HexagramEngine`、`HexagramSearch`、`Trigram` 与领域模型，由同一组卦序、变换与检索样例做 JUnit 5 对等测试。 |
 | 内容与检索 | `src/readings.js`：静态卦文、爻辞、白话和卦评；64 条索引在内存检索 | **已实现（P1）**：随包 UTF-8 JSON 资源 `hexagrams_v1.json` 经 `ContentBundleParser` 解析，`:app` 的 `ReadingRepository`（`io.github.mossener.dailyhexagram.data.content`）线程安全缓存并提供 O(1) 按卦号/爻形检索。 |
-| 一天一卦 | 明确点起卦才写入本地日期、本卦及当日卦评；回看只读 | `DailyRepository` 在 Room 事务中按日期读取或首次写入。并发点击返回同一已有结果。（P2 待实现） |
-| 感受与日历 | 浏览器 `localStorage`；按日期取当月记录 | Room 以日期为主键；以观察查询驱动月历和日详情。编辑感受不修改本卦。（P2–P4 待实现） |
+| 一天一卦 | 明确点起卦才写入本地日期、本卦及当日卦评；回看只读 | **已实现（P3）**：`DailyRepository`（`data.repository`）通过 `Mutex` + Room `withTransaction` 按 `localDate` 读取或首次写入，使用 `SecureHexagramRandomizer` 等概率抽取 1..64；并发点击返回同一已有结果，且保留当日更早写入的感受与自评。 |
+| 感受与日历 | 浏览器 `localStorage`；按日期取当月记录 | **已实现（P3）**：Room `DayEntryEntity`（`day_entries`，`localDate` 为主键，v1 schema 导出至 `android/app/schemas/`）；550ms 防抖与同步 `flushDraft()` 驱动月历和日详情，编辑感受不改本卦，支持 `DateRolloverMonitor` 跨午夜/时区切换。 |
 
 ## 卦形是唯一的计算依据
 
@@ -49,7 +49,7 @@ android/                                Multi-module Gradle 工程（Gradle 8.13
 - 每条保留完整原典与现代转述字段，乾（#1）坤（#2）另附 `yong`，其余 62 卦不附 `yong`。
 - 运行 `node tools/export_android_assets.mjs --check` 时，会在内存中重新生成 JSON 并与磁盘文件逐字节比对，同时断言 64 卦、384 条爻辞、2 条用辞、河洛四档（吉=15、小吉=20、小凶=11、凶=18）与日历三档（吉=15、小吉=20、凶=29）。
 
-## 多模块 Gradle 结构（P0–P2）
+## 多模块 Gradle 结构（P0–P3）
 
 - **`:core-yi`**（`io.github.mossener.dailyhexagram.core`，**已实现 P1**）：纯 JVM Kotlin 库（`org.jetbrains.kotlin.jvm` + `kotlinx.serialization`，Java/Kotlin 17），禁止任何 `android.*` 依赖。包含：
   - `Trigram`、`Hexagram`、`RelationKind`、`RelatedHexagrams`、`HeluoGrade`（4 档）、`CalendarGrade`（3 档，折叠 `小凶 -> 凶`）、`PersonalGrade`（5 档自评）、`LineText`、`Reading`、`ContentLicense`、`ContentBundle`；
@@ -60,7 +60,9 @@ android/                                Multi-module Gradle 工程（Gradle 8.13
   - `data.content.ReadingRepository`（**已实现 P1**）：通过 `AssetManager` 线程安全懒加载并缓存 `hexagrams_v1.json`。
   - `ui.theme`（**已实现 P2**）：`XuanPaperTheme` 精确复刻原型宣纸水墨浅色色板（`#F7F5EE` 纸底、`#FFFEF9` 卡片、`#23372F` 墨色、`#203D34` 松烟深绿、`#9B442E` 朱砂印红）、衬线标题 + 无衬线正文 + 等宽数字（`tnum`），以及四档/三档始终带文字的 `GradeTag`。
   - `ui.components`（**已实现 P2**）：`HexagramDiagram`（自上而下 `5 downTo 0` 渲染、`>=48dp` 触控行、`翻转初爻，初九，阳爻` 语义标签）、`MiniHexagram`（`5 downTo 0` 缩略图）、`BrandSealIcon`、`ContourBackdrop`、`GradeTag` 与 `YiIcons`。
-  - `ui.navigation`、`ui.detail`、`ui.library`（**已实现 P2**）：3 标签底部导航栏（从卦库 `Catalog` 或日历 `Record` 进入共用详情时保持原导航高亮）、`TrailNode`（`Sample`/`Daily`/`Catalog`/`Record`/`Flip`/`Relation`）推演路径栈与 `SourcePathBanner`、共享 `HexagramDetailScreen`（Lead 区、深绿 Hero 卡片、四栏解读与仅限 `https://` 的 `Intent.ACTION_VIEW` 出处链接、可折叠 `0..5` 爻辞含乾用九/坤用六、互综错关联卦）及 `LibraryScreen`（64 卦文王序双列网格、实时检索与清空、返回保留检索词与滚动位置）。通过 `DailyRecordPort`（P2 默认 `InMemoryDailyRecordPort`）与 P3 Room 持久化隔离。
+  - `ui.navigation`、`ui.detail`、`ui.library`（**已实现 P2–P3**）：3 标签底部导航栏（从卦库 `Catalog` 或日历 `Record` 进入共用详情时保持原导航高亮）、`TrailNode`（`Sample`/`Daily`/`Catalog`/`Record`/`Flip`/`Relation`）推演路径栈与 `SourcePathBanner`、共享 `HexagramDetailScreen`（Lead 区、深绿 Hero 卡片、四栏解读与仅限 `https://` 的 `Intent.ACTION_VIEW` 出处链接、可折叠 `0..5` 爻辞含乾用九/坤用六、互综错关联卦）及 `LibraryScreen`（64 卦文王序双列网格、实时检索与清空、返回保留检索词与滚动位置）。`MainActivity` 注入 Room `DailyRepository` 与 `SavedStateHandle` 状态恢复（保存 `activeTab`、`trail`、`searchQuery`、`selectedDate`、`displayedMonth`、`selectedMethod`、`yaoExpanded` 及未落盘草稿）。
+  - `data.local` 与 `data.repository`（**已实现 P3**）：`DayEntryEntity`（`tableName = "day_entries"`，主键 `localDate`）、`DayEntryDao`、`DailyHexagramDatabase`（v1，`exportSchema = true`，已提交 `android/app/schemas/io.github.mossener.dailyhexagram.data.local.DailyHexagramDatabase/1.json`）、`SecureHexagramRandomizer` 与实现 `DailyRecordPort` 的 `DailyRepository`（`Mutex` + Room `withTransaction` 保证 `drawToday()` 并发幂等且保留同日预写手记；`saveJournal()` 拒绝未来日期、截断 2000 字、永不覆写本卦字段并在无本卦且手记/自评为空时删除空行）。
+  - `ui.calendar` 与 `lifecycle`（**已实现 P3**）：`CalendarScreen`、`CalendarGrid`（周一至周日 7 列、跨月日号夹逼、今日下划线、选中朱砂框、未来日期置灰、3 档文字日签 + 朱砂点标记、`JournalEditorCard` 5 档自评 + 550ms 防抖保存 + 切日/切页/看详情/`ON_PAUSE`/`ON_STOP` 同步 `flushDraft()`）；`DateRolloverMonitor` + 纯函数 `RolloverStateReducer` 处理 `ACTION_DATE_CHANGED`、`ACTION_TIME_CHANGED`、`ACTION_TIMEZONE_CHANGED`、`ON_RESUME` 与午夜协程定时器，按原型 `dateRollover()` 规则重置当日根或将衍生路径根转为 `Record`/`Catalog`。
 
 三个动作使用不同的状态：**起卦**写入当天的本卦；**查卦、翻爻、互综错**只改变正在看哪一卦；**保存感受**仅更新选中日期的手记。返回来源卦或者重新打开首页时，不需要从浏览路径推算原有记录。
 
@@ -72,7 +74,7 @@ android/                                Multi-module Gradle 工程（Gradle 8.13
 | `Hexagram` 元数据 | `id`, `name`, `title`, `upper`, `lower`, `bits` | 64 个卦序与 64 个 6-bit 爻形各自唯一；`bits[0]` 为初爻、`bits[5]` 为上爻。 |
 | `Reading` 文本 | `gua`, `tuan`, `xiang`, `guaNote`, `xiangNote`, `heluoTag`, `heluoText`, `heluoSource`, `calendarTag`, `summary`, `sourceUrl`, `heluoUrl`, `heluoGradeUrl` | 四类内容、`HeluoGrade`（4 档）、`CalendarGrade`（3 档）与原创导读严格分离；`#13` 为 `需求示例`，其余 63 卦为 `邵雍解 · 编辑转述`。 |
 | `yaoci` 与 `yong` | `yaoci: List<String>`（6 项）, `yong: String?` | 每卦 6 条（共 384 条）对应 `position 1..6`；`yong` 仅存在于 `#1`（用九）与 `#2`（用六），不当第七爻。 |
-| `DayEntry`（P2 规划） | `localDate`, `originalHexId?`, `gradeAtCast?`, `castAt?`, `contentVersion?`, `feeling`, `selfRating?` | `localDate` 为主键。本卦一经写入不可被手记、查卦或内容更新覆盖。卦评按起卦时版本留快照。 |
+| `DayEntry`（P3 已实现） | `localDate`, `originalHexId?`, `gradeAtCast?`, `castAt?`, `contentVersion?`, `feeling`, `selfRating?`, `updatedAt` | `localDate` 为主键，Room v1 schema 导出于 `android/app/schemas/`。本卦一经写入不可被手记、查卦或内容更新覆盖；`gradeAtCast` 按起卦时版本留 3 档快照；`feeling` 上限 2000 字。 |
 
 拟以 Android 8（API 26）为最低版本，直接用 `LocalDate` 与设备时区取当天日期。跨午夜重新读取当天记录；旧记录保留创建时的日期，不因旅行或切换时区搬到别的日格。应用只需打包文字、系统字体和简单的爻线图形，核心流程无联网权限需求。
 
