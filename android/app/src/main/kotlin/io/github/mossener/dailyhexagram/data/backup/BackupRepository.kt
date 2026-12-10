@@ -23,16 +23,17 @@ class BackupRepository(
 ) {
     private val ioMutex = Mutex()
 
-    suspend fun exportBackupJson(): String {
+    suspend fun prepareJsonExport(): ByteArray {
         val entries = dao.getAllOrdered()
             .filterNot { it.isBlankEntry() }
             .map { it.toBackupEntry() }
-        return serializer.encode(
+        val json = serializer.encode(
             entries = entries,
             exportedAt = clock.instant(),
             contentVersion = readingRepository.bundle.contentVersion,
             appVersion = appVersion,
         )
+        return BackupJsonFile.prepare(json)
     }
 
     suspend fun exportMarkdown(): String {

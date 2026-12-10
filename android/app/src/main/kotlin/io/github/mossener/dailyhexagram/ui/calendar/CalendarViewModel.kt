@@ -49,6 +49,7 @@ data class CalendarUiState(
     val selectedDate: LocalDate,
     val displayedMonth: YearMonth,
     val monthEntries: Map<LocalDate, DayRecordSnapshot> = emptyMap(),
+    val selectedDayLoaded: Boolean = false,
     val selectedEntry: DayRecordSnapshot? = null,
     val selectedHexagram: Hexagram? = null,
     val selectedSourceDescription: String = DEFAULT_GRADE_SOURCE_NOTE,
@@ -62,6 +63,9 @@ data class CalendarUiState(
 
     val isTodaySelected: Boolean
         get() = selectedDate == today
+
+    val canEditJournal: Boolean
+        get() = selectedDayLoaded && !isFutureSelected
 
     companion object {
         const val DEFAULT_GRADE_SOURCE_NOTE = "日签采用编辑三档，供日常反思，与个人自评分开。"
@@ -89,7 +93,9 @@ class CalendarViewModel(
         ?: YearMonth.from(restoredSelectedDate)
 
     private val todayFlow = MutableStateFlow(initialToday)
-    private val selectedDateFlow = MutableStateFlow(restoredSelectedDate)
+    // A fresh request also distinguishes A → B → A when StateFlow coalesces fast taps.
+    private class DaySelection(val date: LocalDate)
+    private val selectedDateFlow = MutableStateFlow(DaySelection(restoredSelectedDate))
     private val displayedMonthFlow = MutableStateFlow(restoredDisplayedMonth)
 
     private val pendingDrafts = LinkedHashMap<LocalDate, JournalDraft>()
@@ -151,21 +157,22 @@ class CalendarViewModel(
 
         viewModelScope.launch {
             selectedDateFlow
-                .flatMapLatest { date ->
+                .flatMapLatest { selection ->
                     combine(
-                        dailyRecordPort.observeDay(date.toString()),
+                        dailyRecordPort.observeDay(selection.date.toString()),
                         todayFlow,
                     ) { snapshot, today ->
-                        Triple(date, snapshot, today)
+                        Triple(selection, snapshot, today)
                     }
                 }
-                .collect { (date, snapshot, today) ->
+                .collect { (selection, snapshot, today) ->
+                    val date = selection.date
                     val hexagram = snapshot?.originalHexId?.let { readingRepository.hexagramOf(it) }
                     val sourceNote = CalendarUiState.DEFAULT_GRADE_SOURCE_NOTE
                     val activeDraft = pendingDrafts[date] ?: inFlightDrafts[date]
 
                     _uiState.update { state ->
-                        if (state.selectedDate != date) return@update state
+                        if (selectedDateFlow.value !== selection || state.selectedDate != date) return@update state
                         val nextFeeling = activeDraft?.feeling ?: snapshot?.feeling.orEmpty()
                         val nextRating = activeDraft?.selfRating ?: (snapshot?.personalGrade ?: PersonalGrade.UNRATED)
                         val nextStatus = when {
@@ -175,6 +182,7 @@ class CalendarViewModel(
                         }
                         state.copy(
                             today = today,
+                            selectedDayLoaded = true,
                             selectedEntry = snapshot,
                             selectedHexagram = hexagram,
                             selectedSourceDescription = sourceNote,
@@ -190,29 +198,29 @@ class CalendarViewModel(
     fun selectDay(date: LocalDate, syncMonth: Boolean = false) {
         flushDraft()
         val targetMonth = if (syncMonth) YearMonth.from(date) else displayedMonthFlow.value
-        selectedDateFlow.value = date
-        displayedMonthFlow.value = targetMonth
         persistNavigationSelection(date, targetMonth)
+        if (date == selectedDateFlow.value.date) {
+            displayedMonthFlow.value = targetMonth
+            _uiState.update { it.copy(displayedMonth = targetMonth) }
+            return
+        }
 
-        val cachedEntry = _uiState.value.monthEntries[date]
         val activeDraft = pendingDrafts[date] ?: inFlightDrafts[date]
-        val hexagram = cachedEntry?.originalHexId?.let { readingRepository.hexagramOf(it) }
 
         _uiState.update { state ->
             state.copy(
                 selectedDate = date,
                 displayedMonth = targetMonth,
-                selectedEntry = cachedEntry,
-                selectedHexagram = hexagram,
-                draftFeeling = activeDraft?.feeling ?: cachedEntry?.feeling.orEmpty(),
-                draftSelfRating = activeDraft?.selfRating ?: (cachedEntry?.personalGrade ?: PersonalGrade.UNRATED),
-                saveStatus = when {
-                    pendingDrafts.containsKey(date) || inFlightDrafts.containsKey(date) -> JournalSaveStatus.SAVING
-                    cachedEntry?.hasJournal == true -> JournalSaveStatus.SAVED
-                    else -> JournalSaveStatus.IDLE
-                },
+                selectedDayLoaded = false,
+                selectedEntry = null,
+                selectedHexagram = null,
+                draftFeeling = activeDraft?.feeling.orEmpty(),
+                draftSelfRating = activeDraft?.selfRating ?: PersonalGrade.UNRATED,
+                saveStatus = if (activeDraft != null) JournalSaveStatus.SAVING else JournalSaveStatus.IDLE,
             )
         }
+        selectedDateFlow.value = DaySelection(date)
+        displayedMonthFlow.value = targetMonth
     }
 
     fun previousMonth() {
@@ -224,27 +232,9 @@ class CalendarViewModel(
     }
 
     fun shiftMonth(deltaMonths: Long) {
-        flushDraft()
         val targetMonth = displayedMonthFlow.value.plusMonths(deltaMonths)
-        val clampedDay = minOf(selectedDateFlow.value.dayOfMonth, targetMonth.lengthOfMonth())
-        val nextSelected = targetMonth.atDay(clampedDay)
-
-        displayedMonthFlow.value = targetMonth
-        selectedDateFlow.value = nextSelected
-        persistNavigationSelection(nextSelected, targetMonth)
-
-        val activeDraft = pendingDrafts[nextSelected] ?: inFlightDrafts[nextSelected]
-        _uiState.update { state ->
-            state.copy(
-                displayedMonth = targetMonth,
-                selectedDate = nextSelected,
-                selectedEntry = null,
-                selectedHexagram = null,
-                draftFeeling = activeDraft?.feeling.orEmpty(),
-                draftSelfRating = activeDraft?.selfRating ?: PersonalGrade.UNRATED,
-                saveStatus = if (activeDraft != null) JournalSaveStatus.SAVING else JournalSaveStatus.IDLE,
-            )
-        }
+        val clampedDay = minOf(selectedDateFlow.value.date.dayOfMonth, targetMonth.lengthOfMonth())
+        selectDay(targetMonth.atDay(clampedDay), syncMonth = true)
     }
 
     fun jumpToToday() {
@@ -256,7 +246,7 @@ class CalendarViewModel(
 
     fun updateFeeling(feeling: String) {
         val current = _uiState.value
-        if (current.selectedDate.isAfter(current.today)) return
+        if (!current.canEditJournal) return
 
         val clamped = feeling.take(DailyRepository.MAX_FEELING_LENGTH)
         stageDraft(
@@ -270,7 +260,7 @@ class CalendarViewModel(
 
     fun updateSelfRating(rating: PersonalGrade) {
         val current = _uiState.value
-        if (current.selectedDate.isAfter(current.today)) return
+        if (!current.canEditJournal) return
 
         stageDraft(
             date = current.selectedDate,
@@ -305,7 +295,7 @@ class CalendarViewModel(
 
     fun saveNow() {
         val current = _uiState.value
-        if (current.selectedDate.isAfter(current.today)) return
+        if (!current.canEditJournal) return
 
         val draft = JournalDraft(
             feeling = current.draftFeeling.take(DailyRepository.MAX_FEELING_LENGTH),
@@ -404,26 +394,13 @@ class CalendarViewModel(
         val priorToday = todayFlow.value
         if (newToday == priorToday) return
 
-        flushDraft()
-        todayFlow.value = newToday
-
-        if (selectedDateFlow.value == priorToday) {
-            val newMonth = YearMonth.from(newToday)
-            selectedDateFlow.value = newToday
-            displayedMonthFlow.value = newMonth
-            persistNavigationSelection(newToday, newMonth)
-            _uiState.update { state ->
-                state.copy(
-                    today = newToday,
-                    selectedDate = newToday,
-                    displayedMonth = newMonth,
-                )
-            }
+        if (selectedDateFlow.value.date == priorToday) {
+            selectDay(newToday, syncMonth = true)
         } else {
-            _uiState.update { state ->
-                state.copy(today = newToday)
-            }
+            flushDraft()
         }
+        todayFlow.value = newToday
+        _uiState.update { it.copy(today = newToday) }
     }
 
     private fun persistNavigationSelection(date: LocalDate, month: YearMonth) {

@@ -85,6 +85,16 @@ fun DayRecordAndJournalPanel(
                     .semantics { heading() },
             )
 
+            if (!uiState.selectedDayLoaded) {
+                Text(
+                    text = "正在读取当天记录…",
+                    color = CalendarPalette.Muted,
+                    fontSize = 14.sp,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+                return@Column
+            }
+
             DayRecordSummaryCard(
                 selectedDate = uiState.selectedDate,
                 isToday = uiState.isTodaySelected,

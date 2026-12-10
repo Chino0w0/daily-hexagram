@@ -60,22 +60,28 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.mossener.dailyhexagram.data.backup.BackupInspectResult
+import io.github.mossener.dailyhexagram.data.backup.BackupJsonFile
 import io.github.mossener.dailyhexagram.data.backup.BackupRepository
 import io.github.mossener.dailyhexagram.data.backup.BackupValidationException
 import io.github.mossener.dailyhexagram.data.backup.ImportConflictMode
 import io.github.mossener.dailyhexagram.data.preferences.ThemeMode
 import io.github.mossener.dailyhexagram.ui.components.YiIcons
 import io.github.mossener.dailyhexagram.ui.theme.XuanColors
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.time.LocalDate
 
-private const val MAX_BACKUP_FILE_BYTES = 10 * 1024 * 1024
+/** Keep the validated snapshot across picker rotation without putting private JSON into a Bundle. */
+internal class JsonExportSnapshot : ViewModel() {
+    var bytes: ByteArray? = null
+}
 
 internal data class BackupStatusMessage(
     val text: String,
@@ -107,7 +113,8 @@ fun SettingsSheet(
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    var isBusy by remember { mutableStateOf(false) }
+    val jsonExport = viewModel<JsonExportSnapshot>()
+    var isBusy by remember { mutableStateOf(jsonExport.bytes != null) }
     var statusMessage by remember { mutableStateOf<BackupStatusMessage?>(null) }
     var pendingImport by remember { mutableStateOf<PendingBackupImport?>(null) }
     var selectedConflictMode by remember { mutableStateOf(ImportConflictMode.MERGE_KEEP_EXISTING) }
@@ -115,13 +122,27 @@ fun SettingsSheet(
     val exportJsonLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
     ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+        val bytes = jsonExport.bytes
+        jsonExport.bytes = null
+        if (uri == null || bytes == null) {
+            isBusy = false
+            if (uri != null) statusMessage = BackupStatusMessage("备份准备已中断，请重新导出", isError = true)
+            return@rememberLauncherForActivityResult
+        }
         scope.launch {
             isBusy = true
             statusMessage = try {
-                val payload = backupRepository.exportBackupJson()
-                writeTextToSafUri(context, uri, payload)
+                withContext(Dispatchers.IO) {
+                    val resolver = context.contentResolver
+                    BackupJsonFile.writeNew(
+                        bytes,
+                        openForRead = { resolver.openInputStream(uri) },
+                        openForWrite = { resolver.openOutputStream(uri, "w") },
+                    )
+                }
                 BackupStatusMessage("已导出 JSON 备份")
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 BackupStatusMessage("导出 JSON 备份失败：${e.message ?: "未知错误"}", isError = true)
             } finally {
@@ -182,7 +203,23 @@ fun SettingsSheet(
             onSelectThemeMode = onSelectThemeMode,
             onDismiss = onDismiss,
             onExportJsonClick = {
-                exportJsonLauncher.launch("daily-hexagram-backup-${LocalDate.now()}.json")
+                if (!isBusy) {
+                    isBusy = true
+                    statusMessage = null
+                    scope.launch {
+                        try {
+                            // Validate exactly the bytes we will write before asking for any destination.
+                            jsonExport.bytes = withContext(Dispatchers.IO) { backupRepository.prepareJsonExport() }
+                            exportJsonLauncher.launch("daily-hexagram-backup-${LocalDate.now()}.json")
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            jsonExport.bytes = null
+                            isBusy = false
+                            statusMessage = BackupStatusMessage("未导出 JSON 备份：${e.message ?: "未知错误"}", isError = true)
+                        }
+                    }
+                }
             },
             onExportMarkdownClick = {
                 exportMarkdownLauncher.launch("daily-hexagram-journal-${LocalDate.now()}.md")
@@ -643,19 +680,5 @@ internal suspend fun readTextFromSafUri(
 ): String = withContext(Dispatchers.IO) {
     val resolver: ContentResolver = context.contentResolver
     val input = resolver.openInputStream(uri) ?: throw IOException("无法读取所选文件")
-    input.use { stream ->
-        val buffer = ByteArray(8192)
-        val out = ByteArrayOutputStream()
-        var total = 0
-        while (true) {
-            val read = stream.read(buffer)
-            if (read == -1) break
-            total += read
-            if (total > MAX_BACKUP_FILE_BYTES) {
-                throw BackupValidationException("备份文件过大（超过 10 MB 限制）")
-            }
-            out.write(buffer, 0, read)
-        }
-        String(out.toByteArray(), StandardCharsets.UTF_8)
-    }
+    input.use { BackupJsonFile.read(it) }
 }

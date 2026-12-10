@@ -8,8 +8,14 @@ import io.github.mossener.dailyhexagram.data.content.ReadingRepository
 import io.github.mossener.dailyhexagram.data.local.DailyHexagramDatabase
 import io.github.mossener.dailyhexagram.data.repository.DailyRepository
 import io.github.mossener.dailyhexagram.data.repository.HexagramRandomizer
+import io.github.mossener.dailyhexagram.ui.navigation.DailyRecordPort
+import io.github.mossener.dailyhexagram.ui.navigation.DayRecordSnapshot
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -18,8 +24,10 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -65,6 +73,58 @@ class CalendarViewModelTest {
     @After
     fun tearDown() {
         database.close()
+    }
+
+    @Test
+    fun delayedFirstDayResultCannotOverwriteAnExistingJournal() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val today = LocalDate.now(fixedClock)
+            val target = today.minusMonths(1)
+            val original = "只有手记、没有起卦的历史记录"
+            dailyRepository.saveJournal(target, original, PersonalGrade.SMALL_GOOD, today)
+            val firstResult = CompletableDeferred<Unit>()
+            val port = object : DailyRecordPort by dailyRepository {
+                override fun observeDay(localDate: String): Flow<DayRecordSnapshot?> = flow {
+                    if (localDate == target.toString()) firstResult.await()
+                    emitAll(dailyRepository.observeDay(localDate))
+                }
+            }
+            val vm = CalendarViewModel(port, readingRepository, clock = fixedClock)
+            advanceUntilIdle()
+            // A confirmed empty date is editable; a pending query is not.
+            assertTrue(vm.uiState.value.canEditJournal)
+            vm.previousMonth()
+            advanceUntilIdle()
+            assertEquals(target, vm.uiState.value.selectedDate)
+            assertFalse(vm.uiState.value.canEditJournal)
+            vm.saveNow()
+            vm.updateSelfRating(PersonalGrade.BAD)
+            vm.updateFeeling("尚未加载时的回调")
+            advanceUntilIdle()
+            vm.awaitFlush()
+            assertEquals(original, dailyRepository.getDay(target)?.feeling)
+            assertEquals(PersonalGrade.SMALL_GOOD, dailyRepository.getDay(target)?.selfRating)
+
+            firstResult.complete(Unit)
+            advanceUntilIdle()
+            assertTrue(vm.uiState.value.canEditJournal)
+            assertEquals(original, vm.uiState.value.draftFeeling)
+            vm.updateSelfRating(PersonalGrade.GOOD)
+            vm.saveNow()
+            vm.awaitFlush()
+            assertEquals(original, dailyRepository.getDay(target)?.feeling)
+            assertEquals(PersonalGrade.GOOD, dailyRepository.getDay(target)?.selfRating)
+
+            // A → B → A before the collector runs still reloads A.
+            vm.jumpToToday()
+            vm.previousMonth()
+            advanceUntilIdle()
+            assertTrue(vm.uiState.value.canEditJournal)
+            assertEquals(original, vm.uiState.value.draftFeeling)
+        } finally {
+            Dispatchers.resetMain()
+        }
     }
 
     @Test
