@@ -39,7 +39,9 @@ import androidx.compose.ui.unit.sp
 import io.github.mossener.dailyhexagram.core.Hexagram
 import io.github.mossener.dailyhexagram.core.PersonalGrade
 import io.github.mossener.dailyhexagram.data.repository.DailyRepository
-import io.github.mossener.dailyhexagram.data.repository.DayRecordSnapshot
+import io.github.mossener.dailyhexagram.ui.components.GradeTag
+import io.github.mossener.dailyhexagram.ui.components.toTagTone
+import io.github.mossener.dailyhexagram.ui.navigation.DayRecordSnapshot
 import java.time.DayOfWeek
 import java.time.LocalDate
 
@@ -135,7 +137,10 @@ fun DayRecordSummaryCard(
                     fontWeight = FontWeight.SemiBold,
                 )
                 entry.calendarGrade?.let { grade ->
-                    DayGradeTag(grade = grade, prefix = "日签 · ")
+                    GradeTag(
+                        text = "日签 · ${grade.label}",
+                        tone = grade.toTagTone(),
+                    )
                 }
             }
             Spacer(modifier = Modifier.height(4.dp))

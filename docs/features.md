@@ -28,7 +28,13 @@
 2. **宣纸水墨主题、共享卦详情与卦库检索（P2 已完成）**：已完成 `XuanPaperTheme`、`HexagramDiagram`（`5 downTo 0`、`>=48dp` 可点爻行与 TalkBack 语义）、共享 `HexagramDetailScreen`（Lead 区、`SourcePathBanner`、松烟深绿 Hero 卡片、四栏解读与 `https://` 出处链接、`0..5` 可折叠爻辞与用九/用六、互综错关联卦）、`LibraryScreen`（64 卦双列网格、实时多写法检索、返回保留查询与滚动位置）与三标签导航壳层（`Catalog`/`Record` 保持原标签高亮）。P2 验证用例：
    - `TrailStackAndViewModelTest`：同人示例 → `drawToday()` → 展开六爻 → 翻初九得 33 遁 / 翻九五得 30 离 → 互 44 姤 / 综 14 大有 / 错 7 师 → `popBack()` 回退 → 在卦库翻阅不覆盖当日本卦；
    - `DetailAndLibraryUiTest`（Robolectric Compose UI）：验证卦图自上而下、爻辞自下而上（及乾坤用九/用六）、四栏切换、同人三步体验、以及检索 `13`、`第十三卦`、`䷘`、`错误名字`（空态提示）。
-3. **每日记录与日历手记（P3 待实施）**：接入日期与随机源、Room 唯一日期约束、月历和感受编辑；验证杀进程重启、跨月、跨午夜与离线。
+3. **每日记录、日历手记与午夜切换（P3 已完成）**：已接入 Room `DailyHexagramDatabase`（v1 schema 导出至 `android/app/schemas/`）、`DailyRepository`（`Mutex` + `withTransaction` + `SecureHexagramRandomizer`）、`CalendarScreen`/`CalendarGrid`/`JournalEditorCard`/`CalendarViewModel`、`DateRolloverMonitor` + `RolloverStateReducer`，以及 `SavedStateHandle` 进程重建恢复。P3 验证用例：
+   - `DayEntryDaoTest`（Robolectric + 内存 Room）：主键增删改查、跨月范围查询与排序；
+   - `DailyRepositoryConcurrencyTest`：10 协程并发调用 `drawToday()` 仅抽取一次且返回同一本卦；同日先写感受/自评再起卦保留原有手记内容并将四档 `小凶` 折叠为日历三档 `凶`；
+   - `JournalValidationAndCleanupTest`：过去日期可补写感受不补抽、未来日期拒绝写入、2000 字截断、修改手记不覆写本卦、空白未起卦行自动清理；
+   - `DateRolloverTest`（含 `2026-12-31 -> 2027-01-01`）：同日幂等、根 `Sample`/`Daily` 重置、衍生阅读 `Daily->Record` / `Sample->Catalog` 转换、历史选日保持、`ACTION_DATE_CHANGED` 广播触发；
+   - `CalendarViewModelTest` & `CalendarScreenUiTest`：跨月日期夹逼（1/31 → 2/28）、550ms 防抖与切日即时 `flushDraft()`、月历四种日格状态与未来日期隐藏编辑器；
+   - `SavedStateRecoveryTest`：进程重建后通过 `SavedStateHandle` 恢复 `activeTab`、`trail`、`searchQuery`、`selectedDate`、`displayedMonth`、`selectedMethod`、`yaoExpanded` 与未落盘草稿。
 4. **桌面微件、提醒与真机验收（P4–P5 待实施）**：在小屏和放大字体下检查可读性与触控；检查 TalkBack、系统返回键和数据库升级后手记仍可读。
 
-当前已交付 HTML 原型与 P0–P2 Android 引擎/典籍数据/Compose 详情与卦库界面，Room 日历持久化、微件与安装包将在后续阶段合入。数据导出、备份和同步没有计入首版承诺；如后续需要，可单独设计。
+当前已交付 HTML 原型与 P0–P3 Android 核心引擎、典籍数据、Compose 详情/卦库、Room 日历持久化与午夜切换恢复，桌面微件、提醒与最终安装包将在后续阶段合入。数据导出、备份和同步没有计入首版承诺；如后续需要，可单独设计。

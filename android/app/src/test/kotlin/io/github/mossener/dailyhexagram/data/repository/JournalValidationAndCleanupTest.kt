@@ -66,7 +66,7 @@ class JournalValidationAndCleanupTest {
         assertNull(record.castAt)
         assertNull(record.contentVersion)
         assertEquals("补记十二月五日的感想", record.feeling)
-        assertEquals("吉", record.selfRating)
+        assertEquals(PersonalGrade.GOOD, record.selfRating)
     }
 
     @Test
@@ -97,7 +97,7 @@ class JournalValidationAndCleanupTest {
         val saved = repository.getDay(today)
         assertNotNull(saved)
         assertEquals(2000, saved!!.feeling.length)
-        assertEquals("小吉", saved.selfRating)
+        assertEquals(PersonalGrade.SMALL_GOOD, saved.selfRating)
     }
 
     @Test

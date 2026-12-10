@@ -6,6 +6,8 @@ import io.github.mossener.dailyhexagram.data.content.ReadingRepository
 import io.github.mossener.dailyhexagram.data.local.DailyHexagramDatabase
 import io.github.mossener.dailyhexagram.data.local.DayEntryDao
 import io.github.mossener.dailyhexagram.data.local.DayEntryEntity
+import io.github.mossener.dailyhexagram.ui.navigation.DailyRecordPort
+import io.github.mossener.dailyhexagram.ui.navigation.DayRecordSnapshot
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -73,6 +75,20 @@ class DailyRepository(
         }
 
     override suspend fun saveJournal(
+        localDate: String,
+        feeling: String,
+        selfRating: PersonalGrade?,
+        today: LocalDate,
+    ) {
+        saveJournal(
+            localDate = LocalDate.parse(localDate),
+            feeling = feeling,
+            selfRating = selfRating,
+            today = today,
+        )
+    }
+
+    override suspend fun saveJournal(
         localDate: LocalDate,
         feeling: String,
         selfRating: PersonalGrade?,
@@ -120,13 +136,16 @@ class DailyRepository(
     }
 }
 
-fun DayEntryEntity.toSnapshot(): DayRecordSnapshot = DayRecordSnapshot(
-    localDate = localDate,
-    originalHexId = originalHexId,
-    gradeAtCast = gradeAtCast,
-    castAt = castAt,
-    contentVersion = contentVersion,
-    feeling = feeling,
-    selfRating = selfRating,
-    updatedAt = updatedAt,
-)
+fun DayEntryEntity.toSnapshot(): DayRecordSnapshot {
+    val parsedRating = PersonalGrade.fromStorageValue(selfRating).takeIf { it != PersonalGrade.UNRATED }
+    return DayRecordSnapshot(
+        localDate = localDate,
+        originalHexId = originalHexId,
+        gradeAtCast = gradeAtCast,
+        castAt = castAt,
+        contentVersion = contentVersion,
+        feeling = feeling,
+        selfRating = parsedRating,
+        updatedAt = updatedAt,
+    )
+}

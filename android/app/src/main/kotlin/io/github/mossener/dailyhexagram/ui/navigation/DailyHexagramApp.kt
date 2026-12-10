@@ -21,6 +21,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,8 +33,13 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.mossener.dailyhexagram.core.HexagramEngine
+import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.mossener.dailyhexagram.ui.calendar.CalendarScreen
+import io.github.mossener.dailyhexagram.ui.calendar.CalendarViewModel
 import io.github.mossener.dailyhexagram.ui.components.BrandSealIcon
 import io.github.mossener.dailyhexagram.ui.components.YiIcons
 import io.github.mossener.dailyhexagram.ui.detail.HexagramDetailScreen
@@ -44,9 +50,35 @@ import io.github.mossener.dailyhexagram.ui.theme.XuanPaperPalette
 fun DailyHexagramApp(
     viewModel: DailyHexagramViewModel,
     modifier: Modifier = Modifier,
+    calendarViewModel: CalendarViewModel = viewModel(
+        factory = CalendarViewModel.Factory(
+            dailyRecordPort = viewModel.dailyRecordPort,
+            readingRepository = viewModel.readingRepository,
+        ),
+    ),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val libraryGridState = rememberLazyGridState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner, calendarViewModel, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP -> {
+                    calendarViewModel.flushDraft()
+                }
+                Lifecycle.Event.ON_RESUME -> {
+                    viewModel.refreshDateIfNeeded()
+                }
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            calendarViewModel.flushDraft()
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     val canPopBack = uiState.currentTab != AppDestination.TODAY ||
         uiState.trail.size > 1 ||
@@ -62,13 +94,19 @@ fun DailyHexagramApp(
         containerColor = XuanPaperPalette.Paper,
         topBar = {
             XuanBrandTopBar(
-                onBrandClick = { viewModel.selectTab(AppDestination.TODAY) },
+                onBrandClick = {
+                    calendarViewModel.flushDraft()
+                    viewModel.selectTab(AppDestination.TODAY)
+                },
             )
         },
         bottomBar = {
             XuanBottomNavigationBar(
                 highlightedTab = uiState.highlightedNavTab,
-                onSelectTab = viewModel::selectTab,
+                onSelectTab = { destination ->
+                    calendarViewModel.flushDraft()
+                    viewModel.selectTab(destination)
+                },
             )
         },
     ) { innerPadding ->
@@ -84,7 +122,10 @@ fun DailyHexagramApp(
                         scrollToYaociTrigger = uiState.scrollToYaociTrigger,
                         scrollToTopTrigger = uiState.scrollToTopTrigger,
                         onDrawToday = viewModel::drawToday,
-                        onGoToJournalToday = viewModel::goToJournalToday,
+                        onGoToJournalToday = {
+                            calendarViewModel.jumpToToday()
+                            viewModel.goToJournalToday()
+                        },
                         onReturnToToday = viewModel::returnToToday,
                         onPopBack = { viewModel.popBack() },
                         onFlipLine = viewModel::flipLine,
@@ -107,13 +148,16 @@ fun DailyHexagramApp(
                 }
 
                 AppDestination.CALENDAR -> {
-                    val todayHex = uiState.todayRecord?.originalHexId?.let { HexagramEngine.get(it) }
-                    CalendarPlaceholderScreen(
-                        todayDate = uiState.todayDate,
-                        todayRecord = uiState.todayRecord,
-                        todayHexagram = todayHex,
-                        onDrawToday = viewModel::drawToday,
-                        onOpenTodayDetail = { viewModel.selectTab(AppDestination.TODAY) },
+                    CalendarScreen(
+                        viewModel = calendarViewModel,
+                        onOpenHexagramDetail = { hexId, date ->
+                            calendarViewModel.flushDraft()
+                            viewModel.openFromRecord(hexId, date.toString())
+                        },
+                        onDrawTodayComplete = { hexId, date ->
+                            calendarViewModel.flushDraft()
+                            viewModel.openDrawnToday(hexId, date.toString())
+                        },
                     )
                 }
             }

@@ -1,8 +1,11 @@
 package io.github.mossener.dailyhexagram.ui.navigation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import io.github.mossener.dailyhexagram.core.ContentLicense
 import io.github.mossener.dailyhexagram.core.Hexagram
 import io.github.mossener.dailyhexagram.core.HexagramEngine
@@ -10,6 +13,10 @@ import io.github.mossener.dailyhexagram.core.HexagramSearch
 import io.github.mossener.dailyhexagram.core.Reading
 import io.github.mossener.dailyhexagram.core.RelationKind
 import io.github.mossener.dailyhexagram.data.content.ReadingRepository
+import io.github.mossener.dailyhexagram.lifecycle.RolloverNodeKind
+import io.github.mossener.dailyhexagram.lifecycle.RolloverState
+import io.github.mossener.dailyhexagram.lifecycle.RolloverStateReducer
+import io.github.mossener.dailyhexagram.lifecycle.RolloverTrailEntry
 import io.github.mossener.dailyhexagram.ui.components.formatDateLabel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -22,7 +29,11 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import java.time.LocalDate
+import java.time.YearMonth
 
 enum class ReadingMethod(val label: String) {
     GUA("卦辞"),
@@ -59,11 +70,22 @@ data class DailyHexagramUiState(
     val scrollToTopTrigger: Int,
 )
 
+@Serializable
+private data class SavedTrailEntry(
+    val kind: String,
+    val hexId: Int,
+    val localDate: String? = null,
+    val lineIndex: Int? = null,
+    val relationKind: String? = null,
+    val fromHexId: Int? = null,
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class DailyHexagramViewModel(
-    private val readingRepository: ReadingRepository,
-    private val dailyRecordPort: DailyRecordPort,
+    internal val readingRepository: ReadingRepository,
+    internal val dailyRecordPort: DailyRecordPort,
     private val dateProvider: () -> LocalDate = { LocalDate.now() },
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
     private data class NavState(
@@ -77,8 +99,9 @@ class DailyHexagramViewModel(
         val scrollToTopTrigger: Int = 0,
     )
 
-    private val todayDateFlow = MutableStateFlow(dateProvider())
-    private val navState = MutableStateFlow(NavState())
+    private val initialToday = dateProvider()
+    private val todayDateFlow = MutableStateFlow(initialToday)
+    private val navState = MutableStateFlow(restoreNavState())
 
     private val todayRecordFlow: Flow<DayRecordSnapshot?> = todayDateFlow.flatMapLatest { date ->
         dailyRecordPort.observeDay(date.toString())
@@ -120,7 +143,7 @@ class DailyHexagramViewModel(
         viewModelScope.launch {
             todayRecordFlow.collect { record ->
                 val dateStr = todayDateFlow.value.toString()
-                navState.update { state ->
+                updateNavState { state ->
                     val root = state.trail.firstOrNull()
                     if (state.trail.size == 1 && (root is TrailNode.Sample || root is TrailNode.Daily)) {
                         state.copy(trail = listOf(baseNodeFor(dateStr, record)))
@@ -137,7 +160,7 @@ class DailyHexagramViewModel(
         when (destination) {
             AppDestination.TODAY -> {
                 val base = baseNodeFor(todayDateFlow.value.toString(), uiState.value.todayRecord)
-                navState.update {
+                updateNavState {
                     it.copy(
                         currentTab = AppDestination.TODAY,
                         trail = listOf(base),
@@ -149,13 +172,13 @@ class DailyHexagramViewModel(
             }
 
             AppDestination.LIBRARY -> {
-                navState.update {
+                updateNavState {
                     it.copy(currentTab = AppDestination.LIBRARY)
                 }
             }
 
             AppDestination.CALENDAR -> {
-                navState.update {
+                updateNavState {
                     it.copy(currentTab = AppDestination.CALENDAR)
                 }
             }
@@ -168,15 +191,19 @@ class DailyHexagramViewModel(
         viewModelScope.launch {
             val record = dailyRecordPort.drawToday(now)
             val hexId = record.originalHexId ?: TrailNode.DEFAULT_SAMPLE_HEX_ID
-            navState.update {
-                it.copy(
-                    currentTab = AppDestination.TODAY,
-                    trail = listOf(TrailNode.Daily(hexId = hexId, localDate = record.localDate)),
-                    selectedMethod = ReadingMethod.GUA,
-                    yaociExpanded = false,
-                    scrollToTopTrigger = it.scrollToTopTrigger + 1,
-                )
-            }
+            openDrawnToday(hexId, record.localDate)
+        }
+    }
+
+    fun openDrawnToday(hexId: Int, localDate: String) {
+        updateNavState {
+            it.copy(
+                currentTab = AppDestination.TODAY,
+                trail = listOf(TrailNode.Daily(hexId = hexId, localDate = localDate)),
+                selectedMethod = ReadingMethod.GUA,
+                yaociExpanded = false,
+                scrollToTopTrigger = it.scrollToTopTrigger + 1,
+            )
         }
     }
 
@@ -191,7 +218,7 @@ class DailyHexagramViewModel(
     fun openFromCatalog(hexId: Int) {
         if (HexagramEngine.get(hexId) == null) return
         refreshDateIfNeeded()
-        navState.update {
+        updateNavState {
             it.copy(
                 currentTab = AppDestination.TODAY,
                 trail = listOf(TrailNode.Catalog(hexId = hexId)),
@@ -205,7 +232,7 @@ class DailyHexagramViewModel(
     fun openFromRecord(hexId: Int, localDate: String) {
         if (HexagramEngine.get(hexId) == null) return
         refreshDateIfNeeded()
-        navState.update {
+        updateNavState {
             it.copy(
                 currentTab = AppDestination.TODAY,
                 trail = listOf(TrailNode.Record(hexId = hexId, localDate = localDate)),
@@ -219,7 +246,7 @@ class DailyHexagramViewModel(
     fun flipLine(index: Int) {
         val currentHexId = navState.value.trail.lastOrNull()?.hexId ?: return
         val next = HexagramEngine.flip(currentHexId, index) ?: return
-        navState.update {
+        updateNavState {
             it.copy(
                 trail = it.trail + TrailNode.Flip(
                     hexId = next.id,
@@ -238,7 +265,7 @@ class DailyHexagramViewModel(
             RelationKind.ZONG -> related.zong
             RelationKind.CUO -> related.cuo
         }
-        navState.update {
+        updateNavState {
             it.copy(
                 trail = it.trail + TrailNode.Relation(
                     hexId = target.id,
@@ -257,7 +284,7 @@ class DailyHexagramViewModel(
             return true
         }
         if (state.trail.size > 1) {
-            navState.update {
+            updateNavState {
                 it.copy(
                     trail = it.trail.dropLast(1),
                     scrollToTopTrigger = it.scrollToTopTrigger + 1,
@@ -267,12 +294,12 @@ class DailyHexagramViewModel(
         }
         return when (state.trail.firstOrNull()) {
             is TrailNode.Catalog -> {
-                navState.update { it.copy(currentTab = AppDestination.LIBRARY) }
+                updateNavState { it.copy(currentTab = AppDestination.LIBRARY) }
                 true
             }
 
             is TrailNode.Record -> {
-                navState.update { it.copy(currentTab = AppDestination.CALENDAR) }
+                updateNavState { it.copy(currentTab = AppDestination.CALENDAR) }
                 true
             }
 
@@ -281,15 +308,15 @@ class DailyHexagramViewModel(
     }
 
     fun selectReadingMethod(method: ReadingMethod) {
-        navState.update { it.copy(selectedMethod = method) }
+        updateNavState { it.copy(selectedMethod = method) }
     }
 
     fun toggleYaoci() {
-        navState.update { it.copy(yaociExpanded = !it.yaociExpanded) }
+        updateNavState { it.copy(yaociExpanded = !it.yaociExpanded) }
     }
 
     fun expandYaociAndScroll() {
-        navState.update {
+        updateNavState {
             it.copy(
                 yaociExpanded = true,
                 scrollToYaociTrigger = it.scrollToYaociTrigger + 1,
@@ -299,7 +326,7 @@ class DailyHexagramViewModel(
 
     fun updateLibraryQuery(query: String) {
         val clamped = query.take(MAX_QUERY_LENGTH)
-        navState.update {
+        updateNavState {
             it.copy(
                 libraryQuery = clamped,
                 libraryResults = HexagramSearch.search(clamped),
@@ -312,10 +339,91 @@ class DailyHexagramViewModel(
     }
 
     fun refreshDateIfNeeded() {
-        val current = dateProvider()
-        if (current != todayDateFlow.value) {
-            todayDateFlow.value = current
+        onDateRollover(dateProvider())
+    }
+
+    fun onDateRollover(newToday: LocalDate) {
+        val priorDay = todayDateFlow.value
+        if (newToday == priorDay) return
+
+        todayDateFlow.value = newToday
+        updateNavState { nav ->
+            val currentRolloverState = RolloverState(
+                momentDay = priorDay,
+                calDay = priorDay,
+                displayedMonth = YearMonth.from(priorDay),
+                trail = nav.trail.map { it.toRolloverEntry(priorDay) },
+                yaoOpen = nav.yaociExpanded,
+            )
+            val result = RolloverStateReducer.reduce(
+                current = currentRolloverState,
+                newToday = newToday,
+                newDayBaseEntry = RolloverTrailEntry(
+                    hexId = TrailNode.DEFAULT_SAMPLE_HEX_ID,
+                    kind = RolloverNodeKind.SAMPLE,
+                ),
+            )
+            val updatedTrail = result.state.trail.mapIndexed { idx, entry ->
+                entry.toTrailNode(nav.trail.getOrNull(idx), priorDay)
+            }
+            nav.copy(
+                trail = updatedTrail.ifEmpty { listOf(TrailNode.Sample()) },
+                yaociExpanded = result.state.yaoOpen,
+            )
         }
+    }
+
+    private inline fun updateNavState(transform: (NavState) -> NavState) {
+        navState.update { previous ->
+            val next = transform(previous)
+            persistNavState(next)
+            next
+        }
+    }
+
+    private fun persistNavState(state: NavState) {
+        savedStateHandle[KEY_ACTIVE_TAB] = state.currentTab.name
+        savedStateHandle[KEY_SEARCH_QUERY] = state.libraryQuery
+        savedStateHandle[KEY_SELECTED_METHOD] = state.selectedMethod.name
+        savedStateHandle[KEY_YAO_EXPANDED] = state.yaociExpanded
+        savedStateHandle[KEY_TRAIL] = json.encodeToString(state.trail.map { it.toSavedEntry() })
+    }
+
+    private fun restoreNavState(): NavState {
+        val tabName = savedStateHandle.get<String>(KEY_ACTIVE_TAB)
+        val restoredTab = AppDestination.entries.firstOrNull { it.name == tabName }
+            ?: AppDestination.TODAY
+
+        val restoredQuery = savedStateHandle.get<String>(KEY_SEARCH_QUERY)
+            ?.take(MAX_QUERY_LENGTH)
+            .orEmpty()
+        val restoredResults = if (restoredQuery.isEmpty()) {
+            HexagramEngine.list
+        } else {
+            HexagramSearch.search(restoredQuery)
+        }
+
+        val methodName = savedStateHandle.get<String>(KEY_SELECTED_METHOD)
+        val restoredMethod = ReadingMethod.entries.firstOrNull { it.name == methodName }
+            ?: ReadingMethod.GUA
+
+        val restoredYaoExpanded = savedStateHandle.get<Boolean>(KEY_YAO_EXPANDED) ?: false
+
+        val trailJson = savedStateHandle.get<String>(KEY_TRAIL)
+        val restoredTrail = trailJson?.let { raw ->
+            runCatching {
+                json.decodeFromString<List<SavedTrailEntry>>(raw).mapNotNull { it.toTrailNode() }
+            }.getOrNull()
+        }?.takeIf { it.isNotEmpty() } ?: listOf(TrailNode.Sample())
+
+        return NavState(
+            currentTab = restoredTab,
+            trail = restoredTrail,
+            selectedMethod = restoredMethod,
+            yaociExpanded = restoredYaoExpanded,
+            libraryQuery = restoredQuery,
+            libraryResults = restoredResults,
+        )
     }
 
     private fun baseNodeFor(localDate: String, record: DayRecordSnapshot?): TrailNode {
@@ -414,6 +522,17 @@ class DailyHexagramViewModel(
         private val dateProvider: () -> LocalDate = { LocalDate.now() },
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
+            require(modelClass.isAssignableFrom(DailyHexagramViewModel::class.java))
+            return DailyHexagramViewModel(
+                readingRepository = readingRepository,
+                dailyRecordPort = dailyRecordPort,
+                dateProvider = dateProvider,
+                savedStateHandle = extras.createSavedStateHandle(),
+            ) as T
+        }
+
+        @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             require(modelClass.isAssignableFrom(DailyHexagramViewModel::class.java))
             return DailyHexagramViewModel(
@@ -426,5 +545,104 @@ class DailyHexagramViewModel(
 
     companion object {
         const val MAX_QUERY_LENGTH: Int = 50
+        const val KEY_ACTIVE_TAB = "nav_active_tab"
+        const val KEY_TRAIL = "nav_trail"
+        const val KEY_SEARCH_QUERY = "nav_search_query"
+        const val KEY_SELECTED_METHOD = "nav_selected_method"
+        const val KEY_YAO_EXPANDED = "nav_yao_expanded"
+
+        private val json = Json { ignoreUnknownKeys = true }
     }
+}
+
+private fun TrailNode.toSavedEntry(): SavedTrailEntry = when (this) {
+    is TrailNode.Sample -> SavedTrailEntry(kind = "SAMPLE", hexId = hexId)
+    is TrailNode.Daily -> SavedTrailEntry(kind = "DAILY", hexId = hexId, localDate = localDate)
+    is TrailNode.Catalog -> SavedTrailEntry(kind = "CATALOG", hexId = hexId)
+    is TrailNode.Record -> SavedTrailEntry(kind = "RECORD", hexId = hexId, localDate = localDate)
+    is TrailNode.Flip -> SavedTrailEntry(
+        kind = "FLIP",
+        hexId = hexId,
+        lineIndex = lineIndex,
+        fromHexId = fromHexId,
+    )
+    is TrailNode.Relation -> SavedTrailEntry(
+        kind = "RELATION",
+        hexId = hexId,
+        relationKind = kind.name,
+        fromHexId = fromHexId,
+    )
+}
+
+private fun SavedTrailEntry.toTrailNode(): TrailNode? {
+    if (HexagramEngine.get(hexId) == null) return null
+    return when (kind) {
+        "SAMPLE" -> TrailNode.Sample(hexId = hexId)
+        "DAILY" -> TrailNode.Daily(hexId = hexId, localDate = localDate ?: return null)
+        "CATALOG" -> TrailNode.Catalog(hexId = hexId)
+        "RECORD" -> TrailNode.Record(hexId = hexId, localDate = localDate ?: return null)
+        "FLIP" -> TrailNode.Flip(
+            hexId = hexId,
+            lineIndex = lineIndex ?: return null,
+            fromHexId = fromHexId ?: return null,
+        )
+        "RELATION" -> {
+            val rel = relationKind?.let { name -> RelationKind.entries.firstOrNull { it.name == name } }
+                ?: return null
+            TrailNode.Relation(
+                hexId = hexId,
+                kind = rel,
+                fromHexId = fromHexId ?: return null,
+            )
+        }
+        else -> null
+    }
+}
+
+private fun TrailNode.toRolloverEntry(priorDay: LocalDate): RolloverTrailEntry = when (this) {
+    is TrailNode.Sample -> RolloverTrailEntry(hexId = hexId, kind = RolloverNodeKind.SAMPLE)
+    is TrailNode.Daily -> RolloverTrailEntry(
+        hexId = hexId,
+        kind = RolloverNodeKind.DAILY,
+        recordDate = runCatching { LocalDate.parse(localDate) }.getOrNull() ?: priorDay,
+    )
+    is TrailNode.Catalog -> RolloverTrailEntry(hexId = hexId, kind = RolloverNodeKind.CATALOG)
+    is TrailNode.Record -> RolloverTrailEntry(
+        hexId = hexId,
+        kind = RolloverNodeKind.RECORD,
+        recordDate = runCatching { LocalDate.parse(localDate) }.getOrNull() ?: priorDay,
+    )
+    is TrailNode.Flip -> RolloverTrailEntry(
+        hexId = hexId,
+        kind = RolloverNodeKind.FLIP,
+        flippedLineIndex = lineIndex,
+    )
+    is TrailNode.Relation -> RolloverTrailEntry(
+        hexId = hexId,
+        kind = RolloverNodeKind.RELATION,
+        relationKind = kind,
+    )
+}
+
+private fun RolloverTrailEntry.toTrailNode(original: TrailNode?, priorDay: LocalDate): TrailNode = when (kind) {
+    RolloverNodeKind.SAMPLE -> TrailNode.Sample(hexId = hexId)
+    RolloverNodeKind.DAILY -> TrailNode.Daily(
+        hexId = hexId,
+        localDate = (recordDate ?: priorDay).toString(),
+    )
+    RolloverNodeKind.CATALOG -> TrailNode.Catalog(hexId = hexId)
+    RolloverNodeKind.RECORD -> TrailNode.Record(
+        hexId = hexId,
+        localDate = (recordDate ?: priorDay).toString(),
+    )
+    RolloverNodeKind.FLIP -> original as? TrailNode.Flip ?: TrailNode.Flip(
+        hexId = hexId,
+        lineIndex = flippedLineIndex ?: 0,
+        fromHexId = hexId,
+    )
+    RolloverNodeKind.RELATION -> original as? TrailNode.Relation ?: TrailNode.Relation(
+        hexId = hexId,
+        kind = relationKind ?: RelationKind.HU,
+        fromHexId = hexId,
+    )
 }

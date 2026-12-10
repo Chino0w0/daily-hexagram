@@ -107,7 +107,7 @@ class DailyRepositoryConcurrencyTest {
         assertNotNull(drawn.castAt)
         assertEquals("v1-2026-12-10", drawn.contentVersion)
         assertEquals("早上开会前先写下感受", drawn.feeling)
-        assertEquals("平", drawn.selfRating)
+        assertEquals(PersonalGrade.NEUTRAL, drawn.selfRating)
         assertEquals(PersonalGrade.NEUTRAL, drawn.personalGrade)
     }
 }

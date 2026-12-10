@@ -93,7 +93,7 @@ class CalendarViewModelTest {
             val savedJan31 = dailyRepository.getDay(LocalDate.of(2026, 1, 31))
             assertNotNull(savedJan31)
             assertEquals("月末随笔", savedJan31!!.feeling)
-            assertEquals("吉", savedJan31.selfRating)
+            assertEquals(PersonalGrade.GOOD, savedJan31.selfRating)
 
             // Verify 550ms debounce auto-save when staying on past day (Jan 15)
             viewModel.selectDay(LocalDate.of(2026, 1, 15), syncMonth = true)

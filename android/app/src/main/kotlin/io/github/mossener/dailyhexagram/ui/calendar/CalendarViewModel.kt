@@ -1,13 +1,17 @@
 package io.github.mossener.dailyhexagram.ui.calendar
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import io.github.mossener.dailyhexagram.core.Hexagram
 import io.github.mossener.dailyhexagram.core.PersonalGrade
 import io.github.mossener.dailyhexagram.data.content.ReadingRepository
-import io.github.mossener.dailyhexagram.data.repository.DailyRecordPort
 import io.github.mossener.dailyhexagram.data.repository.DailyRepository
-import io.github.mossener.dailyhexagram.data.repository.DayRecordSnapshot
+import io.github.mossener.dailyhexagram.ui.navigation.DailyRecordPort
+import io.github.mossener.dailyhexagram.ui.navigation.DayRecordSnapshot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -71,29 +75,63 @@ class CalendarViewModel(
     private val clock: Clock = Clock.systemDefaultZone(),
     private val debounceMillis: Long = DEFAULT_DEBOUNCE_MILLIS,
     private val persistScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
     private val initialToday = LocalDate.now(clock)
+    private val restoredSelectedDate: LocalDate = savedStateHandle
+        .get<String>(KEY_SELECTED_DATE)
+        ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        ?: initialToday
+    private val restoredDisplayedMonth: YearMonth = savedStateHandle
+        .get<String>(KEY_DISPLAYED_MONTH)
+        ?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
+        ?: YearMonth.from(restoredSelectedDate)
 
     private val todayFlow = MutableStateFlow(initialToday)
-    private val selectedDateFlow = MutableStateFlow(initialToday)
-    private val displayedMonthFlow = MutableStateFlow(YearMonth.from(initialToday))
-
-    private val _uiState = MutableStateFlow(
-        CalendarUiState(
-            today = initialToday,
-            selectedDate = initialToday,
-            displayedMonth = YearMonth.from(initialToday),
-        ),
-    )
-    val uiState: StateFlow<CalendarUiState> = _uiState.asStateFlow()
+    private val selectedDateFlow = MutableStateFlow(restoredSelectedDate)
+    private val displayedMonthFlow = MutableStateFlow(restoredDisplayedMonth)
 
     private val pendingDrafts = LinkedHashMap<LocalDate, JournalDraft>()
     private val inFlightDrafts = ConcurrentHashMap<LocalDate, JournalDraft>()
     private var debounceJob: Job? = null
     private var lastFlushJob: Job? = null
 
+    private val restoredDraft: Pair<LocalDate, JournalDraft>? = run {
+        val draftDateStr = savedStateHandle.get<String>(KEY_DRAFT_DATE) ?: return@run null
+        val draftDate = runCatching { LocalDate.parse(draftDateStr) }.getOrNull() ?: return@run null
+        if (draftDate.isAfter(initialToday)) return@run null
+        val feeling = savedStateHandle.get<String>(KEY_DRAFT_FEELING).orEmpty()
+            .take(DailyRepository.MAX_FEELING_LENGTH)
+        val rating = PersonalGrade.fromStorageValue(savedStateHandle.get<String>(KEY_DRAFT_SELF_RATING))
+        draftDate to JournalDraft(feeling = feeling, selfRating = rating)
+    }
+
+    private val _uiState = MutableStateFlow(
+        CalendarUiState(
+            today = initialToday,
+            selectedDate = restoredSelectedDate,
+            displayedMonth = restoredDisplayedMonth,
+            draftFeeling = if (restoredDraft?.first == restoredSelectedDate) restoredDraft.second.feeling else "",
+            draftSelfRating = if (restoredDraft?.first == restoredSelectedDate) {
+                restoredDraft.second.selfRating
+            } else {
+                PersonalGrade.UNRATED
+            },
+            saveStatus = if (restoredDraft?.first == restoredSelectedDate) {
+                JournalSaveStatus.SAVING
+            } else {
+                JournalSaveStatus.IDLE
+            },
+        ),
+    )
+    val uiState: StateFlow<CalendarUiState> = _uiState.asStateFlow()
+
     init {
+        restoredDraft?.let { (date, draft) ->
+            pendingDrafts[date] = draft
+            scheduleDebouncedSave()
+        }
         observeMonthAndSelection()
     }
 
@@ -154,6 +192,7 @@ class CalendarViewModel(
         val targetMonth = if (syncMonth) YearMonth.from(date) else displayedMonthFlow.value
         selectedDateFlow.value = date
         displayedMonthFlow.value = targetMonth
+        persistNavigationSelection(date, targetMonth)
 
         val cachedEntry = _uiState.value.monthEntries[date]
         val activeDraft = pendingDrafts[date] ?: inFlightDrafts[date]
@@ -192,6 +231,7 @@ class CalendarViewModel(
 
         displayedMonthFlow.value = targetMonth
         selectedDateFlow.value = nextSelected
+        persistNavigationSelection(nextSelected, targetMonth)
 
         val activeDraft = pendingDrafts[nextSelected] ?: inFlightDrafts[nextSelected]
         _uiState.update { state ->
@@ -243,6 +283,7 @@ class CalendarViewModel(
 
     private fun stageDraft(date: LocalDate, draft: JournalDraft) {
         pendingDrafts[date] = draft
+        persistPendingDraftToSavedState(date, draft)
         _uiState.update { state ->
             if (state.selectedDate != date) return@update state
             state.copy(
@@ -251,7 +292,10 @@ class CalendarViewModel(
                 saveStatus = JournalSaveStatus.SAVING,
             )
         }
+        scheduleDebouncedSave()
+    }
 
+    private fun scheduleDebouncedSave() {
         debounceJob?.cancel()
         debounceJob = viewModelScope.launch {
             delay(debounceMillis)
@@ -263,10 +307,12 @@ class CalendarViewModel(
         val current = _uiState.value
         if (current.selectedDate.isAfter(current.today)) return
 
-        pendingDrafts[current.selectedDate] = JournalDraft(
+        val draft = JournalDraft(
             feeling = current.draftFeeling.take(DailyRepository.MAX_FEELING_LENGTH),
             selfRating = current.draftSelfRating,
         )
+        pendingDrafts[current.selectedDate] = draft
+        persistPendingDraftToSavedState(current.selectedDate, draft)
         flushDraft()
     }
 
@@ -302,6 +348,7 @@ class CalendarViewModel(
                         selfRating = draft.selfRating,
                         today = snapshotToday,
                     )
+                    clearSavedStateDraftIfMatches(date)
                 } catch (_: Throwable) {
                     hadError = true
                 } finally {
@@ -364,6 +411,7 @@ class CalendarViewModel(
             val newMonth = YearMonth.from(newToday)
             selectedDateFlow.value = newToday
             displayedMonthFlow.value = newMonth
+            persistNavigationSelection(newToday, newMonth)
             _uiState.update { state ->
                 state.copy(
                     today = newToday,
@@ -378,12 +426,55 @@ class CalendarViewModel(
         }
     }
 
+    private fun persistNavigationSelection(date: LocalDate, month: YearMonth) {
+        savedStateHandle[KEY_SELECTED_DATE] = date.toString()
+        savedStateHandle[KEY_DISPLAYED_MONTH] = month.toString()
+    }
+
+    private fun persistPendingDraftToSavedState(date: LocalDate, draft: JournalDraft) {
+        savedStateHandle[KEY_DRAFT_DATE] = date.toString()
+        savedStateHandle[KEY_DRAFT_FEELING] = draft.feeling
+        savedStateHandle[KEY_DRAFT_SELF_RATING] = draft.selfRating.toStorageValue()
+    }
+
+    private fun clearSavedStateDraftIfMatches(date: LocalDate) {
+        if (!pendingDrafts.containsKey(date) &&
+            savedStateHandle.get<String>(KEY_DRAFT_DATE) == date.toString()
+        ) {
+            savedStateHandle.remove<String>(KEY_DRAFT_DATE)
+            savedStateHandle.remove<String>(KEY_DRAFT_FEELING)
+            savedStateHandle.remove<String>(KEY_DRAFT_SELF_RATING)
+        }
+    }
+
     override fun onCleared() {
         flushDraft()
         super.onCleared()
     }
 
+    class Factory(
+        private val dailyRecordPort: DailyRecordPort,
+        private val readingRepository: ReadingRepository,
+        private val clock: Clock = Clock.systemDefaultZone(),
+    ) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
+            require(modelClass.isAssignableFrom(CalendarViewModel::class.java))
+            return CalendarViewModel(
+                dailyRecordPort = dailyRecordPort,
+                readingRepository = readingRepository,
+                clock = clock,
+                savedStateHandle = extras.createSavedStateHandle(),
+            ) as T
+        }
+    }
+
     companion object {
         const val DEFAULT_DEBOUNCE_MILLIS = 550L
+        const val KEY_SELECTED_DATE = "cal_selected_date"
+        const val KEY_DISPLAYED_MONTH = "cal_displayed_month"
+        const val KEY_DRAFT_DATE = "cal_draft_date"
+        const val KEY_DRAFT_FEELING = "cal_draft_feeling"
+        const val KEY_DRAFT_SELF_RATING = "cal_draft_self_rating"
     }
 }

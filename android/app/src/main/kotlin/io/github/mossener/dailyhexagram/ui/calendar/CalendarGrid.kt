@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -41,7 +40,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.mossener.dailyhexagram.core.CalendarGrade
 import io.github.mossener.dailyhexagram.core.HexagramEngine
-import io.github.mossener.dailyhexagram.data.repository.DayRecordSnapshot
+import io.github.mossener.dailyhexagram.ui.components.GradeTagTone
+import io.github.mossener.dailyhexagram.ui.components.toTagTone
+import io.github.mossener.dailyhexagram.ui.navigation.DayRecordSnapshot
+import io.github.mossener.dailyhexagram.ui.theme.XuanPaperPalette
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -135,7 +137,7 @@ fun CalendarGrid(
             }
 
             val firstDay = displayedMonth.atDay(1)
-            val leadingBlanks = firstDay.dayOfWeek.value - 1 // Monday=1 -> 0, Sunday=7 -> 6
+            val leadingBlanks = firstDay.dayOfWeek.value - 1
             val daysInMonth = displayedMonth.lengthOfMonth()
             val totalCells = leadingBlanks + daysInMonth
             val rows = (totalCells + 6) / 7
@@ -321,8 +323,8 @@ private fun CalendarDayCell(
         } else if (hexagram != null) {
             DayTagChip(
                 text = "已起卦",
-                bg = CalendarPalette.TagNeutralBg,
-                fg = CalendarPalette.TagNeutralFg,
+                bg = XuanPaperPalette.TagNeutralBg,
+                fg = XuanPaperPalette.TagNeutralText,
             )
         } else {
             Spacer(modifier = Modifier.height(16.dp))
@@ -335,11 +337,11 @@ internal fun DayGradeTag(
     grade: CalendarGrade,
     prefix: String = "",
 ) {
-    val (bg, fg) = CalendarPalette.tagColors(grade)
+    val tone: GradeTagTone = grade.toTagTone()
     DayTagChip(
         text = "$prefix${grade.label}",
-        bg = bg,
-        fg = fg,
+        bg = tone.background,
+        fg = tone.foreground,
     )
 }
 
