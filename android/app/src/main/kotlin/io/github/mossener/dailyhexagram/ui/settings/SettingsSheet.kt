@@ -99,6 +99,7 @@ fun SettingsSheet(
     onSelectThemeMode: (ThemeMode) -> Unit,
     backupRepository: BackupRepository,
     modifier: Modifier = Modifier,
+    onImportSuccess: () -> Unit = {},
     reminderSettingsSection: @Composable () -> Unit = {},
 ) {
     val colors = XuanColors
@@ -210,6 +211,7 @@ fun SettingsSheet(
                             mode = selectedConflictMode,
                         )
                         pendingImport = null
+                        onImportSuccess()
                         statusMessage = BackupStatusMessage(
                             "导入完成：新增 ${result.insertedCount} 条，" +
                                 "补缺 ${result.mergedCount} 条，" +
@@ -252,11 +254,10 @@ internal fun SettingsSheetContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
             .padding(horizontal = 20.dp)
             .padding(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -294,6 +295,13 @@ internal fun SettingsSheetContent(
                 )
             }
         }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -439,6 +447,7 @@ internal fun SettingsSheetContent(
                     )
                 }
             }
+        }
         }
     }
 }

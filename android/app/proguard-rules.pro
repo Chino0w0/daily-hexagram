@@ -35,4 +35,16 @@
 -keepclassmembers class * implements android.os.Parcelable {
     public static final ** CREATOR;
 }
+
+# Keep Glance widget, WorkManager workers, and BroadcastReceivers
+-keep class io.github.mossener.dailyhexagram.widget.** { *; }
+-keep class io.github.mossener.dailyhexagram.reminder.BootCompletedReceiver { *; }
+-keepclassmembers class * extends androidx.work.ListenableWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+-keepclassmembers class * extends androidx.glance.appwidget.GlanceAppWidgetReceiver {
+    public <init>();
+}
+-keep class io.github.mossener.dailyhexagram.data.backup.** { *; }
+
 -dontwarn org.jetbrains.annotations.**

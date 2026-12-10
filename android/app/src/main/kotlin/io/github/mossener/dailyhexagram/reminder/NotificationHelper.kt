@@ -1,7 +1,6 @@
 package io.github.mossener.dailyhexagram.reminder
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -95,14 +94,20 @@ object NotificationHelper {
     fun showEveningNotification(context: Context): Boolean =
         notifyIfPermitted(context, EVENING_NOTIFICATION_ID, buildEveningNotification(context))
 
-    // POST_NOTIFICATIONS is checked at runtime here and declared in AndroidManifest during P5 integration.
-    @SuppressLint("MissingPermission", "NotificationPermission")
     private fun notifyIfPermitted(
         context: Context,
         notificationId: Int,
         notification: Notification,
     ): Boolean {
-        if (!hasNotificationPermission(context)) return false
+        val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+        if (!granted) return false
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return false
         return try {

@@ -22,6 +22,7 @@ class DailyRepository(
     private val readingRepository: ReadingRepository,
     private val randomizer: HexagramRandomizer = SecureHexagramRandomizer(),
     private val clock: Clock = Clock.systemDefaultZone(),
+    private val onRecordChanged: () -> Unit = {},
 ) : DailyRecordPort {
     private val writeMutex = Mutex()
 
@@ -45,7 +46,8 @@ class DailyRepository(
 
     override suspend fun drawToday(now: LocalDate): DayRecordSnapshot =
         writeMutex.withLock {
-            database.withTransaction {
+            var didInsert = false
+            val result = database.withTransaction {
                 val dateKey = now.toString()
                 val existing = dao.getByDate(dateKey)
                 if (existing?.originalHexId != null) {
@@ -70,8 +72,13 @@ class DailyRepository(
                     updatedAt = nowIso,
                 )
                 dao.upsert(entry)
+                didInsert = true
                 entry.toSnapshot()
             }
+            if (didInsert) {
+                onRecordChanged()
+            }
+            result
         }
 
     override suspend fun saveJournal(
@@ -128,6 +135,7 @@ class DailyRepository(
                 )
                 dao.upsert(updated)
             }
+            onRecordChanged()
         }
     }
 
