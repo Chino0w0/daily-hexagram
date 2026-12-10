@@ -26,14 +26,33 @@
 ## 原型结构与构建
 
 ```text
-index.html          已生成的单文件；直接打开
-src/page.html       页面结构、交互及样式
-src/engine.js       64 个唯一爻形，检索和变换
-src/readings.js     64 份原典、384 条爻辞及编辑导读
-scripts/build.mjs   将两个 JS 模块内嵌进页面
-tests/              卦序、变换和内容结构检查
-docs/               设计、架构、功能清单及出处
+index.html                              已生成的单文件；直接打开
+src/page.html                           页面结构、交互及样式
+src/engine.js                           64 个唯一爻形，检索和变换
+src/readings.js                         64 份原典、384 条爻辞及编辑导读
+scripts/build.mjs                       将两个 JS 模块内嵌进页面
+tools/export_android_assets.mjs         从 engine.js / readings.js 导出 Android 典籍 JSON 并做校验
+tests/                                  卦序、变换和内容结构检查
+docs/                                   设计、架构、功能清单及出处
+android/                                Multi-module Gradle 工程（Gradle 8.13，AGP 8.13.1，Kotlin 2.2.10）
+  ├── gradle/libs.versions.toml         统一版本目录（Compose BOM、Room + KSP、Navigation、Glance、WorkManager、JUnit 5）
+  ├── core-yi/                          纯 JVM Kotlin 模块（:core-yi，无 Android 依赖，JUnit 5）
+  └── app/                              Android Compose 应用模块（:app，包名 io.github.mossener.dailyhexagram，无联网权限）
+      └── src/main/assets/hexagrams_v1.json
 ```
+
+## 单源典籍导出管线
+
+为保证 HTML 原型与 Android 原生端始终使用同一份经传与导读底本，[`tools/export_android_assets.mjs`](../tools/export_android_assets.mjs) 直接加载 `src/engine.js` 与 `src/readings.js`，按文王序 1..64 合并输出确定性 UTF-8（LF 换行）资源文件 `android/app/src/main/assets/hexagrams_v1.json`：
+
+- 顶层包含 `contentVersion`（`v1-2026-12-10`）、`license`（CC BY-SA 4.0 与维基文库出处）和 64 条 `hexagrams`。
+- 每条保留完整原典与现代转述字段，乾（#1）坤（#2）另附 `yong`，其余 62 卦不附 `yong`。
+- 运行 `node tools/export_android_assets.mjs --check` 时，会在内存中重新生成 JSON 并与磁盘文件逐字节比对，同时断言 64 卦、384 条爻辞、2 条用辞、河洛四档（吉=15、小吉=20、小凶=11、凶=18）与日历三档（吉=15、小吉=20、凶=29）。
+
+## 多模块 Gradle 结构（P0）
+
+- **`:core-yi`**：纯 JVM Kotlin 库（`org.jetbrains.kotlin.jvm`，Java/Kotlin 17），禁止任何 `android.*` 依赖，使用 JUnit 5 运行核心卦理测试。
+- **`:app`**：Android 应用模块（`minSdk = 26`、`compileSdk = 35`、`targetSdk = 35`），启用 Jetpack Compose 与 Room Gradle 插件（`schemaDirectory("$projectDir/schemas")`），`AndroidManifest.xml` 不声明 `INTERNET` 或其他敏感权限。
 
 三个动作使用不同的状态：**起卦**写入当天的本卦；**查卦、翻爻、互综错**只改变正在看哪一卦；**保存感受**仅更新选中日期的手记。返回来源卦或者重新打开首页时，不需要从浏览路径推算原有记录。
 
