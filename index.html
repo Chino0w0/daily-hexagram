@@ -1,0 +1,1975 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f5ee">
+  <meta name="color-scheme" content="light">
+  <title>一日一卦 · 易经手记</title>
+  <style>
+    :root{--paper:#f7f5ee;--surface:#fffef9;--ink:#23372f;--slate:#526158;--muted:#62685e;--line:#d8d9cc;--pine:#203d34;--lightpine:#e9eee5;--seal:#9b442e;--seal-dark:#763321;--sand:#f0e9d8;--serif:"Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;--sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+    *,*::before,*::after{box-sizing:border-box}
+    html{background:var(--paper);scroll-padding:1rem}
+    body{margin:0;color:var(--ink);font:16px/1.65 var(--sans);-webkit-text-size-adjust:100%}
+    input,textarea,button{font:inherit}button{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    button:disabled{opacity:.55;cursor:not-allowed}a{color:var(--seal)}[hidden]{display:none!important}
+    button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex="-1"]:focus-visible{outline:3px solid #be7141;outline-offset:3px}
+    .skip{position:absolute;left:10px;top:5px;z-index:30;padding:.45rem .8rem;border-radius:3px;background:var(--surface);transform:translateY(-160%)}.skip:focus{transform:none}
+    .sr{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;white-space:nowrap}
+    .ico{width:1.15em;height:1.15em;flex:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;vertical-align:-.15em}
+    .container{width:min(1088px,calc(100% - 64px));margin-inline:auto}
+    .site-head{background:#fcfbf5;border-bottom:1px solid var(--line)}
+    .head-inner{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+    .brand{display:flex;align-items:center;gap:11px;border:0;background:transparent;padding:0;text-align:left}
+    .brand-seal{display:grid;place-items:center;width:39px;height:39px;background:var(--seal);border-radius:5px;color:#fff8e8;box-shadow:inset 0 0 0 1px #0001}
+    .brand-seal svg{width:25px;height:25px}.brand-name{display:block;font:700 23px/1.05 var(--serif);letter-spacing:.065em}
+    .brand-sub{display:block;color:var(--muted);font-size:10px;line-height:1.5;margin-top:3px;letter-spacing:.17em}
+    .top-nav{display:flex;align-items:center;gap:6px}
+    .nav-btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:6px 15px;background:transparent;border:1px solid transparent;border-radius:5px;color:var(--slate);line-height:1.4;font-size:14px}
+    .nav-btn:hover{background:#efefe5}.nav-btn[aria-current="page"]{background:var(--lightpine);border-color:#dce4d8;color:#294736;font-weight:650}
+    main{padding:29px 0 15px;min-height:calc(100vh - 168px)}
+    .lead{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:21px}
+    .eyebrow,.date-line{margin:0;color:var(--seal);font-size:12px;font-weight:650;letter-spacing:.065em}
+    .date-line{display:flex;align-items:center;gap:7px}.date-line .ico{width:15px;height:15px}
+    h1,h2,h3,h4,p{margin:0}h1,h2,h3,h4{overflow-wrap:anywhere}
+    h1{font:700 clamp(34px,4.4vw,48px)/1.29 var(--serif);letter-spacing:.025em;margin-top:4px}
+    .lead-note{color:var(--slate);font-size:14px;margin-top:4px}
+    .lead-actions,.action-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+    .btn,.link-btn,.square,.mode{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);padding:8px 13px;line-height:1.45;font-weight:550;min-height:40px}
+    .btn:hover,.square:hover,.mode:hover{background:#f0f0e6;border-color:#aebbad}.primary{background:var(--seal);border-color:var(--seal);color:#fffaf1}.primary:hover{background:var(--seal-dark);border-color:var(--seal-dark)}
+    .small{min-height:34px;font-size:13px;padding:5px 10px}.link-btn{border:0;background:none;padding:3px 1px;color:var(--seal);font-size:13px;min-height:32px}.link-btn:hover{text-decoration:underline;text-underline-offset:3px}
+    .square{width:40px;height:40px;padding:0}.square .ico{width:18px;height:18px}
+    .hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,30%);grid-template-areas:"intro fig" "summary fig";grid-template-rows:auto 1fr;column-gap:36px;align-items:start;background:var(--pine);color:#fff9e8;border-radius:9px;padding:26px 34px 25px}
+    .contours{position:absolute;width:65%;height:132%;right:8%;bottom:-40%;z-index:-1;pointer-events:none;color:#afbd9c;opacity:.17;fill:none;stroke:currentColor;stroke-width:1}
+    .hero-intro{grid-area:intro;align-self:end}.hero-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#d8e1cf;font-size:13px}
+    .hero-state{display:inline-flex;align-items:center;gap:6px;color:#f7edcd;padding:2px 8px;border:1px solid #c9d3ad66;border-radius:3px;font-size:12px}.hero-state:before{content:"";width:6px;height:6px;border-radius:50%;background:#edc782}
+    .hero h2{font:700 clamp(38px,5vw,60px)/1.26 var(--serif);letter-spacing:.055em;margin:9px 0 2px}
+    .trigrams{color:#d9e3d1;font-size:14px}.trigrams .dot{padding-inline:6px;color:#b6c5af}
+    .hero-yao{display:inline-flex;align-items:center;gap:4px;padding:2px 0;margin-top:5px;background:none;border:0;border-bottom:1px solid #dbd5ab70;border-radius:1px;color:#f4e5c3;font-size:13px;line-height:1.6}.hero-yao:hover{color:white;border-bottom-color:white}.hero-yao .ico{width:13px;height:13px}
+    .hero-summary{grid-area:summary;align-self:end;max-width:52ch;margin-top:19px}
+    .summary-title{display:flex;align-items:center;gap:7px;font:600 14px/1.5 var(--sans);color:#eddaac;margin-bottom:4px}
+    .summary-title .ico{width:16px}.summary-text{font-size:15px;line-height:1.78;color:#f3f2e4;overflow-wrap:anywhere}
+    .figure{grid-area:fig;width:100%;max-width:245px;justify-self:end;align-self:center;margin:0;background:#f1eedf;color:#273d32;border:1px solid #d8dbc6;border-radius:6px;padding:11px 14px 9px}
+    .fig-cap{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 2px 4px;color:#4e5b4e;font-size:11px;line-height:1.4}
+    .fig-cap strong{font-family:var(--serif);font-size:16px;color:#334838}.fig-help{white-space:nowrap}
+    .line-list{display:grid;gap:0}.line-btn{width:100%;border:1px solid transparent;border-radius:3px;display:grid;grid-template-columns:28px minmax(0,1fr) 19px;align-items:center;gap:8px;padding:1px 4px;background:transparent;text-align:left;min-height:27px}
+    .line-btn:hover,.line-btn:focus-visible{background:#e3ddc6}.line-name,.line-polarity{color:#586153;font-size:11px;white-space:nowrap}.line-polarity{text-align:right}
+    .ink-line{display:block;height:7px;width:100%;border-radius:.5px;background:#324638}
+    .ink-line.yin{background:linear-gradient(to right,#324638 0 42%,transparent 42% 58%,#324638 58%)}.line-btn:hover .ink-line{background:var(--seal)}.line-btn:hover .ink-line.yin{background:linear-gradient(to right,var(--seal) 0 42%,transparent 42% 58%,var(--seal) 58%)}
+    .source-path{padding:11px 14px;background:#eef0e6;border:1px solid #d8dfd0;border-radius:6px;margin:0 0 12px;color:#344c3e;display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .source-path strong{font-size:14px}.source-path p{font-size:13px;line-height:1.6;margin-top:1px}.source-path .link-btn{white-space:nowrap}
+    .below{display:grid;grid-template-columns:minmax(0,1.66fr) minmax(248px,1fr);gap:22px;margin-top:21px;align-items:start}
+    .column{display:grid;gap:15px;min-width:0}.panel{background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:20px 22px;min-width:0}
+    .section-title{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:0 0 12px}.section-name{display:inline-flex;align-items:center;gap:9px;font:700 23px/1.4 var(--serif)}
+    .section-name .ico{color:var(--seal);width:20px;height:20px}.section-note{font-size:12px;color:var(--muted)}
+    .methods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:#f0f0e7;padding:3px;border-radius:5px}
+    .method{min-width:0;border:1px solid transparent;border-radius:3px;padding:6px 2px;background:transparent;font-size:14px;min-height:37px;color:var(--slate)}
+    .method[aria-selected="true"]{background:var(--surface);color:var(--seal);border-color:#dcdcca;font-weight:650;box-shadow:0 1px 2px #253e3210}.method:hover{color:var(--seal)}
+    .method-body{padding-top:15px}.label{display:flex;align-items:center;gap:7px;color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.035em}
+    .quote{font:500 20px/1.8 var(--serif);color:#253b30;margin:4px 0 0;overflow-wrap:anywhere;white-space:pre-line}
+    .translation,.read-note{font-size:14px;line-height:1.78;color:var(--slate);overflow-wrap:anywhere}.translation{padding-top:11px;margin-top:11px;border-top:1px solid #e3e4d9}.translation .label{margin-bottom:2px}.read-note{margin-top:4px;white-space:pre-line}
+    .sources{margin-top:12px;padding-top:7px;border-top:1px dashed #d8dbca;font-size:12px;color:var(--muted)}.sources summary{cursor:pointer;width:fit-content;padding:2px 0;color:var(--slate)}.sources summary:hover{color:var(--seal)}.sources p{margin:4px 0;line-height:1.7}.sources a{text-underline-offset:2px}.sources b{font-weight:650;color:var(--slate)}
+    .tag{display:inline-flex;align-items:center;border-radius:3px;font-family:var(--sans);font-weight:600;line-height:1.35;font-size:12px;padding:2px 7px;background:#eceee7;color:#465348}
+    .tag-good{background:#e1ecdf;color:#375a3f}.tag-small{background:#f5ead2;color:#735118}.tag-bad{background:#f5e1da;color:#8a3f31}
+    .relations{display:grid}.relation{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:10px;border:0;border-top:1px solid #e1e3d8;padding:10px 0;background:transparent;min-height:59px}.relation:first-child{border-top:0;padding-top:0}
+    .relation:hover .rel-to{color:var(--seal);text-decoration:underline;text-underline-offset:3px}.rel-kind{display:block;font-size:15px;font-weight:650}.rel-help{display:block;color:var(--muted);font-size:12px;line-height:1.5;margin-top:2px}
+    .rel-to{display:inline-flex;align-items:center;gap:2px;font-size:14px;white-space:nowrap}.rel-to .ico{width:14px}
+    .yao-panel{padding:0;scroll-margin-top:12px}.yao-panel summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;padding:15px 21px;border-radius:7px}
+    .yao-panel summary::-webkit-details-marker{display:none}.yao-panel summary:hover{background:#f8f8ee}.yao-panel .section-name{font-size:21px}
+    .yao-toggle{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}.yao-panel[open] .yao-toggle .ico{transform:rotate(180deg)}
+    .yao-list{list-style:none;padding:0 21px 9px;margin:0}.yao-list li,.extra-line{display:grid;grid-template-columns:39px minmax(0,1fr);gap:9px;align-items:baseline;border-top:1px solid #e3e6d9;padding:9px 0}
+    .yao-list b,.extra-line b{color:var(--seal);font-size:13px;white-space:nowrap}.yao-list span,.extra-line span{font:500 17px/1.65 var(--serif);overflow-wrap:anywhere}.extra-line{margin:-8px 21px 10px}
+    .quiet{color:var(--muted);font-size:13px;line-height:1.7}.hint{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:var(--muted);line-height:1.65}.hint .ico{margin-top:2px}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:13px;margin-bottom:17px}
+    .search{display:flex;align-items:center;gap:8px;border:1px solid #b6c0ae;border-radius:5px;background:var(--surface);padding:0 12px;min-height:44px;flex:1;max-width:470px}
+    .search:focus-within{border-color:var(--seal);box-shadow:0 0 0 2px #9b442e25}.search .ico{color:var(--muted)}
+    .search input{border:0;outline:none;min-width:0;width:100%;padding:8px 0;background:transparent;font-size:15px;color:var(--ink)}.search input:focus-visible{outline:none}
+    .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px}.lib-item{display:flex;align-items:center;gap:12px;min-height:72px;text-align:left;border:1px solid var(--line);border-radius:5px;background:var(--surface);padding:10px 12px}
+    .lib-item:hover{border-color:#9da998;background:#f5f5e9}.mini{width:33px;display:grid;gap:2px;flex:none}.mini .ink-line{height:3px}
+    .lib-meta{display:block;font-size:11px;color:var(--muted);line-height:1.4}.lib-name{font:650 18px/1.5 var(--serif);display:block}.empty{padding:29px 15px;text-align:center;border:1px dashed var(--line);border-radius:6px;color:var(--slate);grid-column:1/-1}
+    .cal-layout{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(280px,1fr);gap:19px;align-items:start}.cal-toolbar,.journal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+    .month-title,.journal-title{font:700 24px/1.4 var(--serif)}.month-controls{display:flex;align-items:center;gap:5px}.month-controls .square{width:32px;height:32px;min-height:32px}
+    .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.weekday{text-align:center;color:var(--muted);font-size:12px;padding:2px 0 5px}
+    .day,.blank-day{min-height:53px;min-width:0}.day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid transparent;border-radius:5px;background:#f7f7ef;color:var(--ink);padding:3px 1px}
+    .day:hover{border-color:#aab59c}.day.selected{border-color:var(--seal);background:#f6ebdf;box-shadow:inset 0 0 0 1px #a34b3020}.day.today .day-n{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--seal);font-weight:700}.day.future{color:#7d8378;background:#fafaf4}
+    .day-n{position:relative;line-height:1.3;font-size:15px;font-variant-numeric:tabular-nums}.day-daynote{position:absolute;right:-6px;top:0;width:4px;height:4px;background:var(--seal);border-radius:50%}
+    .day-tag,.day-placeholder{height:15px;max-width:100%;font-size:10px;line-height:1.45;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.day-placeholder{visibility:hidden}.cal-foot{border-top:1px solid #e1e2d6;margin-top:12px;padding-top:10px}.legend-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--seal);vertical-align:middle}
+    .record-box{padding:10px 12px;background:#eff2e8;border-radius:5px;margin-bottom:14px}.record-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.record-name{font:650 20px/1.5 var(--serif)}.record-box p{font-size:13px;color:var(--slate);line-height:1.65}
+    fieldset{margin:0 0 13px;border:0;padding:0}legend,.note-label{display:block;font-size:14px;font-weight:650;margin-bottom:5px}.grades{display:flex;flex-wrap:wrap;gap:5px}.grade-input{position:absolute;opacity:0;width:1px;height:1px}.grade-option{display:inline-flex;align-items:center;cursor:pointer;padding:3px 9px;border-radius:4px;border:1px solid var(--line);min-height:31px;font-size:13px;background:#fbfbf4}.grade-option:has(input:checked){background:#e8eee2;border-color:#87977e;color:#294b33;font-weight:650}.grade-option:focus-within{outline:2px solid var(--seal);outline-offset:1px}
+    textarea{display:block;width:100%;min-height:110px;resize:vertical;border:1px solid #c7cebd;background:#fffef9;border-radius:5px;padding:9px 11px;color:var(--ink);font-size:14px;line-height:1.65}
+    .save-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}.save-state{font-size:12px;color:var(--muted)}
+    .site-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:15px 1px 20px;color:var(--muted);font-size:11px;margin-top:18px}.site-foot span:first-child{letter-spacing:.045em}
+    .storage-note{color:#803b24;background:#f8e5d3;border:1px solid #dac7ab;border-radius:5px;padding:8px 11px;margin-bottom:12px;font-size:13px}
+    @media(min-width:1000px){.hero{min-height:258px}.figure{max-width:234px}.line-btn{min-height:28px}}
+    @media(max-width:810px){.container{width:calc(100% - 40px)}.hero{column-gap:20px;padding:22px 24px}.below{grid-template-columns:minmax(0,1.45fr) minmax(220px,.95fr);gap:14px}.panel{padding:16px}.yao-panel{padding:0}.cal-layout{gap:14px}.nav-btn{padding-inline:10px}.source-path{align-items:flex-start}}
+    @media(max-width:650px){.container{width:calc(100% - 28px)}.head-inner{min-height:59px;gap:10px}.brand{gap:8px}.brand-seal{width:33px;height:33px}.brand-seal svg{width:22px;height:22px}.brand-name{font-size:20px}.brand-sub{font-size:9px}.site-head{position:relative}
+      .top-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;gap:0;display:grid;grid-template-columns:repeat(3,1fr);background:#fcfbf5;border-top:1px solid var(--line);padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -3px 12px #28362908}
+      .nav-btn{display:flex;flex-direction:column;gap:0;min-height:46px;font-size:11px;padding:3px 4px;border:0;border-radius:4px}.nav-btn .ico{width:20px;height:20px;margin-bottom:1px}.nav-btn[aria-current="page"]{background:#edf1e6}
+      body{padding-bottom:calc(61px + env(safe-area-inset-bottom,0px))}main{padding:17px 0 6px;min-height:calc(100vh - 185px)}
+      .lead{align-items:center;gap:10px;margin-bottom:14px}.lead-note{font-size:12px}.lead-actions .btn{padding:7px 9px;white-space:nowrap;font-size:13px}.date-line,.eyebrow{font-size:11px}h1{font-size:34px}
+      .hero{grid-template-columns:minmax(0,1fr) 128px;grid-template-areas:"intro fig" "summary summary";padding:15px 16px;column-gap:12px;border-radius:7px;align-items:center}.hero-intro{align-self:center}.hero h2{font-size:clamp(30px,8.5vw,46px);margin:9px 0 4px;letter-spacing:.015em}.hero-meta{gap:5px;font-size:11px}.hero-state{font-size:10px;padding:2px 5px}.hero-state:before{width:4px;height:4px}.trigrams{font-size:12px}.trigrams .dot{padding-inline:3px}
+      .figure{max-width:none;padding:7px 6px 5px}.fig-cap{margin:0 2px 1px}.fig-cap strong{font-size:13px}.fig-help{font-size:9px}.line-btn{grid-template-columns:22px minmax(0,1fr);gap:4px;min-height:25px;padding:1px 2px}.line-name{font-size:10px}.line-polarity{display:none}.ink-line{height:6px}
+      .hero-summary{max-width:none;margin-top:12px;padding-top:10px;border-top:1px solid #d2d9bd40}.summary-title{font-size:12px;margin-bottom:2px}.summary-text{font-size:13px;line-height:1.7}.contours{width:95%;right:-17%;bottom:-32%}
+      .below,.cal-layout{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:13px}.column{gap:12px}.panel{padding:15px}.section-title{margin-bottom:10px}.section-name{font-size:21px}.methods{gap:1px}.method{font-size:13px}.quote{font-size:19px}.translation,.read-note{font-size:13px}
+      .yao-panel{padding:0}.yao-panel summary{padding:12px 15px}.yao-list{padding-inline:15px}.extra-line{margin-inline:15px}.source-path{padding:8px 10px;gap:7px}.source-path p{font-size:12px}
+      .toolbar{gap:7px}.toolbar .quiet{font-size:11px;white-space:nowrap}.lib-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.lib-item{gap:8px;padding:8px;min-height:62px}.lib-name{font-size:16px}.mini{width:28px}.site-foot{margin-top:12px;padding:10px 0;font-size:10px}.cal-layout{margin-top:0}
+    }
+    @media(max-width:360px){.container{width:calc(100% - 20px)}.hero{grid-template-columns:minmax(0,1fr) 107px;padding:13px 12px;gap:9px}.fig-cap strong{font-size:12px}.fig-help{font-size:8px}.hero-summary{margin-top:0}.lead-actions .ico{display:none}.cal-layout .panel{padding:12px}.calendar-grid{gap:2px}.lib-item{gap:6px}.lib-name{font-size:15px}}
+    @media(prefers-reduced-motion:no-preference){button{transition:background-color .13s,color .13s,border-color .13s}}
+    @media(pointer:coarse){.line-btn{min-height:34px}.method{min-height:42px}.grade-option,.small,.month-controls .square{min-height:38px}.link-btn,.hero-yao{min-height:34px}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-today" viewBox="0 0 24 24"><path d="M3 17h18M6 20h12M5.5 14a6.5 6.5 0 0 1 13 0M12 2v3M3.3 7.8l2 1.3M20.7 7.8l-2 1.3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5c-2.5-2.2-6.2-2.7-9-2v14c3.3-.8 6.5-.2 9 2 2.5-2.2 5.7-2.8 9-2v-14c-2.8-.7-6.5-.2-9 2Zm0 0v14"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m3 0h2"/></symbol>
+    <symbol id="i-draw" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="m12 8 4 4-4 4-4-4Z"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="m4.2 16.1-1 4.6 4.7-1 12-12a2.6 2.6 0 0 0-3.6-3.6Zm9.8-9.8 3.6 3.6"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 7v10m0-3h2c4.5 0 8-2 9.4-6"/></symbol>
+    <symbol id="i-lines" viewBox="0 0 24 24"><path d="M3 5h18M3 10h6m6 0h6M3 15h18M3 20h6m6 0h6"/></symbol>
+    <symbol id="i-read" viewBox="0 0 24 24"><path d="M4 5h8m-8 4h6m5-4h5M4 15h16M4 19h12m0-12 4 2-4 2"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m5.5 9.5 6.5 6.5 6.5-6.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m9 5-6 6 6 6m-5-6h9c4.2 0 7 2.5 7 7"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v16H5Zm3.5 4h7m-7 4h7m-7 4H13"/></symbol>
+  </svg>
+  <header class="site-head"><div class="container head-inner">
+    <button class="brand" data-tab="today" type="button" aria-label="一日一卦，返回今日"><span class="brand-seal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v3H3zM3 10.5h7v3H3zm11 0h7v3h-7zM3 17h18v3H3z"/></svg></span><span><span class="brand-name">一日一卦</span><span class="brand-sub">易经手记</span></span></button>
+    <nav class="top-nav" aria-label="主要导航">
+      <button type="button" class="nav-btn" data-tab="today" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-today"/></svg>今日一卦</button>
+      <button type="button" class="nav-btn" data-tab="library"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg>六十四卦</button>
+      <button type="button" class="nav-btn" data-tab="calendar"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg>日历手记</button>
+    </nav>
+  </div></header>
+  <main id="main" class="container" tabindex="-1"><p id="storage-note" class="storage-note" role="status" hidden></p><div id="view"></div><noscript><p>请启用 JavaScript，以使用起卦、查卦和日历手记。</p></noscript></main>
+  <footer class="container site-foot"><span>一日一卦 · 易经手记</span><span>本机记录 · 离线可用</span></footer>
+  <div id="announcer" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+  <script>/* 文王卦序；每条爻串从左到右表示初爻至上爻，1 阳、0 阴。 */
+(function (root) {
+  'use strict';
+  const trigram = Object.freeze({
+    '乾': ['111', '天'], '兑': ['110', '泽'], '离': ['101', '火'], '震': ['100', '雷'],
+    '巽': ['011', '风'], '坎': ['010', '水'], '艮': ['001', '山'], '坤': ['000', '地']
+  });
+  // 每项依次列出卦名、上卦、下卦；复卦全称则按上象、下象、卦名书写。
+  const rows = [
+    ['乾','乾','乾'], ['坤','坤','坤'], ['屯','坎','震'], ['蒙','艮','坎'],
+    ['需','坎','乾'], ['讼','乾','坎'], ['师','坤','坎'], ['比','坎','坤'],
+    ['小畜','巽','乾'], ['履','乾','兑'], ['泰','坤','乾'], ['否','乾','坤'],
+    ['同人','乾','离'], ['大有','离','乾'], ['谦','坤','艮'], ['豫','震','坤'],
+    ['随','兑','震'], ['蛊','艮','巽'], ['临','坤','兑'], ['观','巽','坤'],
+    ['噬嗑','离','震'], ['贲','艮','离'], ['剥','艮','坤'], ['复','坤','震'],
+    ['无妄','乾','震'], ['大畜','艮','乾'], ['颐','艮','震'], ['大过','兑','巽'],
+    ['坎','坎','坎'], ['离','离','离'], ['咸','兑','艮'], ['恒','震','巽'],
+    ['遁','乾','艮'], ['大壮','震','乾'], ['晋','离','坤'], ['明夷','坤','离'],
+    ['家人','巽','离'], ['睽','离','兑'], ['蹇','坎','艮'], ['解','震','坎'],
+    ['损','艮','兑'], ['益','巽','震'], ['夬','兑','乾'], ['姤','乾','巽'],
+    ['萃','兑','坤'], ['升','坤','巽'], ['困','兑','坎'], ['井','坎','巽'],
+    ['革','兑','离'], ['鼎','离','巽'], ['震','震','震'], ['艮','艮','艮'],
+    ['渐','巽','艮'], ['归妹','震','兑'], ['丰','震','离'], ['旅','离','艮'],
+    ['巽','巽','巽'], ['兑','兑','兑'], ['涣','巽','坎'], ['节','坎','兑'],
+    ['中孚','巽','兑'], ['小过','震','艮'], ['既济','坎','离'], ['未济','离','坎']
+  ];
+  const list = Object.freeze(rows.map(([name, upper, lower], i) => {
+    const title = upper === lower ? upper + '为' + trigram[upper][1]
+      : trigram[upper][1] + trigram[lower][1] + name;
+    return Object.freeze({ id: i + 1, name, title, upper, lower, bits: trigram[lower][0] + trigram[upper][0] });
+  }));
+  const byBits = new Map(list.map(h => [h.bits, h]));
+  const get = id => (typeof id === 'number' || (typeof id === 'string' && /^\d+$/.test(id)))
+    && Number.isInteger(Number(id)) && Number(id) >= 1 && Number(id) <= 64 ? list[Number(id) - 1] : null;
+  const fromBits = bits => byBits.get(bits) || null;
+
+  function flip(id, index) {
+    const h = get(id);
+    if (!h || !Number.isInteger(index) || index < 0 || index > 5) return null;
+    return fromBits(h.bits.slice(0, index) + (h.bits[index] === '1' ? '0' : '1') + h.bits.slice(index + 1));
+  }
+  function related(id) {
+    const h = get(id);
+    if (!h) return null;
+    const s = h.bits;
+    return {
+      hu: fromBits(s.slice(1, 4) + s.slice(2, 5)), // 二三四爻作下卦，三四五爻作上卦。
+      zong: fromBits([...s].reverse().join('')),  // 六爻上下颠倒。
+      cuo: fromBits([...s].map(b => b === '1' ? '0' : '1').join('')) // 六爻逐一阴阳互换。
+    };
+  }
+
+  const variants = {
+    '幹':'乾', '干':'乾', '訟':'讼', '師':'师', '風':'风', '澤':'泽', '謙':'谦', '隨':'随',
+    '蠱':'蛊', '臨':'临', '觀':'观', '賁':'贲', '剝':'剥', '復':'复', '無':'无',
+    '頤':'颐', '過':'过', '離':'离', '恆':'恒', '遯':'遁', '壯':'壮', '晉':'晋', '損':'损',
+    '昇':'升', '漸':'渐', '歸':'归', '豐':'丰', '兌':'兑', '渙':'涣', '節':'节', '濟':'济',
+    '為':'为', '爲':'为', '純':'纯', '習':'习', '經':'经', '兩':'两', '〇':'零'
+  };
+  const digits = '零一二三四五六七八九';
+  const ordinal = n => (n < 10 ? digits[n] : (n < 20 ? '' : digits[Math.floor(n / 10)])
+    + '十' + (n % 10 ? digits[n % 10] : ''));
+  const ordinals = new Map(list.map(h => [ordinal(h.id), h.id]));
+  function normalize(input) {
+    return Array.from(String(input == null ? '' : input).normalize('NFKC'), c => variants[c] || c)
+      .join('').replace(/[\s·.。_：:、\-《》〈〉（）()]/g, '');
+  }
+  function search(query) {
+    const q = normalize(query).replace(/^(?:周易|易经)/, '').replace(/^第/, '').replace(/卦$/, '');
+    if (!q) return list.slice();
+    if (/^\d+$/.test(q) || ordinals.has(q)) {
+      const h = get(ordinals.has(q) ? ordinals.get(q) : q);
+      return h ? [h] : [];
+    }
+    return list.filter(h => {
+      const aliases = h.upper === h.lower ? ['纯' + h.name, '重' + h.name, '上下' + h.name] : [];
+      if (h.id === 29) aliases.push('习坎');
+      if (/[上下]/.test(q)) aliases.push(h.upper + '上' + h.lower + '下', '上' + h.upper + '下' + h.lower);
+      return [h.title, h.name,
+        String(h.id) + h.title, String.fromCodePoint(0x4DBF + h.id), ...aliases].some(word => word.includes(q));
+    });
+  }
+  const api = Object.freeze({ list, get, fromBits, flip, related, search });
+  root.YI_ENGINE = api;
+  if (typeof module === 'object' && module.exports) module.exports = api;
+})(typeof globalThis === 'object' ? globalThis : window);</script>
+  <script>/*
+ * 《周易》古文据中文维基文库各分卦固定版本整理；转录、标点与整理的署名和
+ * CC BY-SA 4.0 许可说明见资料出处；sourceUrl、heluoUrl、heluoGradeUrl 逐卦可查。
+ * yaoci 自初爻排到上爻。乾用九、坤用六为 yong 附文。
+ */
+globalThis.YI_READINGS = {
+  "1": {
+    "gua": "乾：元亨。利贞。",
+    "tuan": "大哉乾元，万物资始，乃统天。云行雨施，品物流形，大明终始，六位时成。时乘六龙以御天，乾道变化，各正性命，保合大和，乃利贞。首出庶物，万国咸宁。",
+    "xiang": "天行健，君子以自强不息。",
+    "guaNote": "乾以健行立意。开端可望亨通，能否走远，还要看方向是否正当。",
+    "xiangNote": "天体运行不息，君子从中取法，把自我修养做成日常功课。",
+    "heluoTag": "吉",
+    "heluoText": "有余力时，可以领头做一件久候的事。推进得越快，越要给别人的意见留位置。",
+    "summary": "选一件值得长期坚持的事，今天先做第一步。",
+    "yaoci": [
+      "潜龙勿用。",
+      "见龙在田，利见大人。",
+      "君子终日乾乾，夕惕若；厉，无咎。",
+      "或跃在渊，无咎。",
+      "飞龙在天，利见大人。",
+      "亢龙，有悔。"
+    ],
+    "calendarTag": "吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=2404991&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4103.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html",
+    "yong": "见群龙无首，吉。"
+  },
+  "2": {
+    "gua": "坤：元亨。利牝马之贞。君子有攸往，先迷后得主。利西南得朋，东北丧朋。安贞，吉。",
+    "tuan": "至哉坤元，万物资生，乃顺承天。坤厚载物，德合无疆；含弘光大，品物咸亨。牝马地类，行地无疆，柔顺利贞。君子攸行，先迷失道，后顺得常。西南得朋，乃与类行，东北丧朋，乃终有庆。安贞之吉，应地无疆。",
+    "xiang": "地势坤，君子以厚德载物。",
+    "guaNote": "坤取母马柔顺而有耐力的形象。出发之初或会迷路，找到方向后，可以安定地向前。",
+    "xiangNote": "大地承托万物。厚德不只是忍让，也包括有余力照料身边的人和事。",
+    "heluoTag": "吉",
+    "heluoText": "适合给已有的好想法补上人手或时间。先问清对方缺什么，再决定怎样帮忙。",
+    "summary": "把一件支持别人的小事做实，同时守住自己的分寸。",
+    "yaoci": [
+      "履霜，坚冰至。",
+      "直方大，不习无不利。",
+      "含章，可贞。或从王事，无成有终。",
+      "括囊，无咎无誉。",
+      "黄裳，元吉。",
+      "龙战于野，其血玄黄。"
+    ],
+    "calendarTag": "吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=2404999&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4105.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html",
+    "yong": "利永贞。"
+  },
+  "3": {
+    "gua": "屯：元亨，利贞。勿用有攸往，利建侯。",
+    "tuan": "屯，刚柔始交而难生，动乎险中，大亨贞。雷雨之动满盈，天造草昧，宜建侯而不宁。",
+    "xiang": "云雷，屯；君子以经纶。",
+    "guaNote": "屯是初生的艰难。事情虽有出路，起步时却不宜贸然远行，先立根基、找帮手。",
+    "xiangNote": "云气与雷声交错，秩序尚未形成。君子像理顺织物的经纬那样，理出头绪。",
+    "heluoTag": "凶",
+    "heluoText": "开头费力，不必把一时的磕绊当成结局。把眼前最难的一关拆小，找一个能合力的人。",
+    "summary": "列出起步时缺的条件，先补最要紧的一项。",
+    "yaoci": [
+      "磐桓，利居贞，利建侯。",
+      "屯如邅如，乘马班如，匪寇婚媾，女子贞不字，十年乃字。",
+      "即鹿无虞，惟入于林中，君子几不如舍，往吝。",
+      "乘马班如，求婚媾，往，吉无不利。",
+      "屯其膏；小贞吉，大贞凶。",
+      "乘马班如，泣血涟如。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10643482&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4106.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "4": {
+    "gua": "蒙：亨。匪我求童蒙，童蒙求我。初筮告，再三渎，渎则不告。利贞。",
+    "tuan": "蒙，山下有险，险而止，蒙。蒙亨，以亨行，时中也。匪我求童蒙，童蒙求我，志应也。初筮告，以刚中也。再三渎，渎则不告，渎蒙也。蒙以养正，圣功也。",
+    "xiang": "山下出泉，蒙；君子以果行育德。",
+    "guaNote": "启蒙讲究求教者的诚意。第一次问便认真听，若反复占问而不采纳，答案也失去意义。",
+    "xiangNote": "泉从山下发源，先有一股清流，再慢慢找到水路。学习既要行动，也要养成判断。",
+    "heluoTag": "小凶",
+    "heluoText": "拿不准时，带着做过的尝试向人请教。比起不停换答案，一个说得清的问题更有用。",
+    "summary": "把一个模糊的疑问写具体，听完答复就试一次。",
+    "yaoci": [
+      "发蒙，利用刑人，用说桎梏，以往吝。",
+      "包蒙吉，纳妇吉，子克家。",
+      "勿用取女，见金夫，不有躬，无攸利。",
+      "困蒙，吝。",
+      "童蒙，吉。",
+      "击蒙，不利为寇，利御寇。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10645379&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4107.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "5": {
+    "gua": "需：有孚，光亨。贞吉，利涉大川。",
+    "tuan": "需，须也，险在前也；刚健而不陷，其义不困穷矣。需，有孚，光亨，贞吉，位乎天位，以正中也。利涉大川，往有功也。",
+    "xiang": "云上于天，需；君子以饮食宴乐。",
+    "guaNote": "需是有所等待。守住信用、等到时机合适，才有渡过大河的条件。",
+    "xiangNote": "云已在天上，雨却还未落。君子利用等待的时间安顿饮食，养足精神。",
+    "heluoTag": "小凶",
+    "heluoText": "进展尚取决于外部条件，催促未必有用。先把自己能准备的材料、体力和退路备齐。",
+    "summary": "写下可以出发的条件；条件未到，先做好准备。",
+    "yaoci": [
+      "需于郊，利用恒，无咎。",
+      "需于沙，小有言，终吉。",
+      "需于泥，致寇至。",
+      "需于血，出自穴。",
+      "需于酒食，贞吉。",
+      "入于穴，有不速之客三人来，敬之终吉。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10643261&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4108.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "6": {
+    "gua": "讼：有孚，窒，惕，中吉，终凶。利见大人，不利涉大川。",
+    "tuan": "讼，上刚下险，险而健，讼。讼，有孚，窒，惕，中吉，刚来而得中也。终凶，讼不可成也。利见大人，尚中正也。不利涉大川，入于渊也。",
+    "xiang": "天与水违行，讼；君子以作事谋始。",
+    "guaNote": "有理而受阻，争辩也有代价。中途肯止尚好，非要争到底反而不利，可听取公正者的意见。",
+    "xiangNote": "天与水各有行向。君子因此在事情开始时便讲清约定，免得日后各说各话。",
+    "heluoTag": "凶",
+    "heluoText": "分歧出现时，先辨事实和猜测。若谈不拢，改请双方信任的人一起看事实。",
+    "summary": "把争议写成一个可以核实的问题，先别争输赢。",
+    "yaoci": [
+      "不永所事，小有言，终吉。",
+      "不克讼，归而逋，其邑人三百户无眚。",
+      "食旧德，贞厉，终吉。或从王事，无成。",
+      "不克讼，复即命渝，安贞吉。",
+      "讼，元吉。",
+      "或锡之鞶带，终朝三褫之。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10645409&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4109.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "7": {
+    "gua": "师：贞丈人吉，无咎。",
+    "tuan": "师，众也。贞，正也。能以众正，可以王矣。刚中而应，行险而顺，以此毒天下，而民从之，吉又何咎矣。",
+    "xiang": "地中有水，师；君子以容民畜众。",
+    "guaNote": "师讲的是组织众人。行动应有正当理由，并由稳重、有经验的人负责。",
+    "xiangNote": "水藏在土地之中。能容纳和照料平日里的人，遇事才可能调动众人的力量。",
+    "heluoTag": "小凶",
+    "heluoText": "人多事重时，主事者既要讲规则，也要听到一线的难处。分工宜清，尺度宜公。",
+    "summary": "把共同任务分给具体的人，并说明谁来作决定。",
+    "yaoci": [
+      "师出以律，否臧，凶。",
+      "在师中吉，无咎；王三锡命。",
+      "师或舆尸，凶。",
+      "师左次，无咎。",
+      "田有禽，利执言，无咎。长子帅师，弟子舆尸，贞凶。",
+      "大君有命，开国承家，小人勿用。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=2405011&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4110.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "8": {
+    "gua": "比：吉。原筮元永贞，无咎。不宁方来，后夫凶。",
+    "tuan": "比，吉也。比，辅也，下顺从也。原筮，元永贞，无咎，以刚中也。不宁方来，上下应也。后夫凶，其道穷也。",
+    "xiang": "地上有水，比；先王以建万国，亲诸侯。",
+    "guaNote": "比是亲近相助。结交前先审视彼此是否可靠；迟疑到最后，也可能错过建立信任的时机。",
+    "xiangNote": "水在地上相互汇聚。先王借此取象，与各方建立并维持亲近的联系。",
+    "heluoTag": "吉",
+    "heluoText": "遇事可以向可靠的同伴开口。与其临急求援，不如先兑现自己答应过的一件小事。",
+    "summary": "向一位可靠的人伸手，也给对方一个可以信任你的理由。",
+    "yaoci": [
+      "有孚，比之，无咎。有孚盈缶，终来有它，吉。",
+      "比之自内，贞吉。",
+      "比之匪人。",
+      "外比之，贞吉。",
+      "显比。王用三驱，失前禽，邑人不诫，吉。",
+      "比之无首，凶。"
+    ],
+    "calendarTag": "吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10645543&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4111.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "9": {
+    "gua": "小畜：亨。密云不雨，自我西郊。",
+    "tuan": "小畜，柔得位而上下应之，曰小畜。健而巽，刚中而志行，乃亨。密云不雨，尚往也。自我西郊，施未行也。",
+    "xiang": "风行天上，小畜，君子以懿文德。",
+    "guaNote": "天已有密云，还没有下雨。小的积蓄未足以推动大局，仍需慢慢充实。",
+    "xiangNote": "风在天上运行，力量细而未显。君子先修饰言行、积养德行。",
+    "heluoTag": "小凶",
+    "heluoText": "资源有限时，可把力量集中在一个可完成的小环节。暂不承诺还没有把握的成果。",
+    "summary": "今天补一个小缺口，不强求立刻见到大变化。",
+    "yaoci": [
+      "复自道，何其咎，吉。",
+      "牵复，吉。",
+      "车说輹，夫妻反目。",
+      "有孚，血去惕出，无咎。",
+      "有孚挛如，富以其邻。",
+      "既雨既处，尚得载，妇贞厉，月几望，君子征凶。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10645530&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4112.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "10": {
+    "gua": "履虎尾，不咥人，亨。",
+    "tuan": "履，柔履刚也。说而应乎乾，是以履虎尾，不咥人，亨，利贞。刚中正，履帝位而不疚，光明也。",
+    "xiang": "上天下泽，履；君子以辨上下，定民志。",
+    "guaNote": "像踩在虎尾而未受伤，险处仍有可能走过，关键在每一步怎样落脚。",
+    "xiangNote": "天高泽低，各有位置。君子借此辨明角色和责任，使人知道如何相处。",
+    "heluoTag": "小凶",
+    "heluoText": "面对有风险的场面，礼数和耐心比逞强有用。看清边界，先走能安全退回的一步。",
+    "summary": "在敏感的事上先确认边界，再往前迈一步。",
+    "yaoci": [
+      "素履，往无咎。",
+      "履道坦坦，幽人贞吉。",
+      "眇能视，跛能履，履虎尾，咥人，凶。武人为于大君。",
+      "履虎尾，愬愬终吉。",
+      "夬履，贞厉。",
+      "视履考详，其旋元吉。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10647513&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4113.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "11": {
+    "gua": "泰：小往大来，吉亨。",
+    "tuan": "泰，小往大来，吉亨。则是天地交而万物通也，上下交而其志同也。内阳而外阴，内健而外顺，内君子而外小人，君子道长，小人道消也。",
+    "xiang": "天地交，泰；后以财成天地之道，辅相天地之宜，以左右民。",
+    "guaNote": "小的离去，大的到来，往来通畅，是顺遂的局面。",
+    "xiangNote": "天地之气交会。治理者顺应季节与资源的实际，帮助人们安顿生产和生活。",
+    "heluoTag": "吉",
+    "heluoText": "局面顺畅时，适合打通人与人之间的阻隔。今天建立的联系，也能供将来有波折时使用。",
+    "summary": "趁沟通容易，把一个久没对齐的问题谈明白。",
+    "yaoci": [
+      "拔茅茹以其汇，征吉。",
+      "包荒。用冯河，不遐遗；朋亡。得尚于中行。",
+      "无平不陂，无往不复，艰贞无咎。勿恤其孚，于食有福。",
+      "翩翩，不富以其邻；不戒以孚。",
+      "帝乙归妹，以祉，元吉。",
+      "城复于隍，勿用师，自邑告命，贞吝。"
+    ],
+    "calendarTag": "吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=2106138&variant=zh-hans",
+    "heluoUrl": "https://www.bmfsm.com/shengchenbazisuanming/zhouyisuanming/183858.html",
+    "heluoGradeUrl": "https://www.bmfsm.com/shengchenbazisuanming/zhouyisuanming/183858.html"
+  },
+  "12": {
+    "gua": "否之匪人，不利君子贞，大往小来。",
+    "tuan": "否之匪人，不利君子贞，大往小来。则是天地不交而万物不通也，上下不交而天下无邦也。内阴而外阳，内柔而外刚，内小人而外君子，小人道长，君子道消也。",
+    "xiang": "天地不交，否；君子以俭德辟难，不可荣以禄。",
+    "guaNote": "上下阻隔，正直的人也难以施展。此时要辨别形势，不能把从前的顺利当成常态。",
+    "xiangNote": "天地不相交，君子暂收锋芒，不为了眼前的禄位改变原则。",
+    "heluoTag": "凶",
+    "heluoText": "渠道不通时，硬推容易消耗关系。保留关键资料和余力，待条件变化再试。",
+    "summary": "遇到关着的门，先收好力气，别用承诺换通行。",
+    "yaoci": [
+      "拔茅茹以其汇，贞吉。亨。",
+      "包承，小人吉，大人否。亨。",
+      "包羞。",
+      "有命，无咎，畴离祉。",
+      "休否，大人吉。其亡其亡，系于包桑。",
+      "倾否，先否后喜。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10645603&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4127.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "13": {
+    "gua": "同人于野，亨。利涉大川，利君子贞。",
+    "tuan": "同人，柔得位得中，而应乎乾，曰同人。同人曰，同人于野，亨。利涉大川，乾行也。文明以健，中正而应，君子正也。唯君子为能通天下之志。",
+    "xiang": "天与火，同人；君子以类族辨物。",
+    "guaNote": "聚众于郊外，将行大事，吉利。有利于涉水渡河，有利于君子的卜问。",
+    "xiangNote": "同人之卦，上卦为乾为天为君王，下卦为离为火为臣民，上乾下离象征君王上情下达，臣民下情上达，君臣意志和同，这是同人的卦象。君子观此卦象，取法于火，明烛天地，照亮幽隐，从而去分析物类，辨明情状。",
+    "heluoTag": "吉",
+    "heluoText": "人类相亲，与人和同；所求皆得，无不称心。\n\n得此卦者，吉祥如意，与人合作共事更佳，上下同心，谋事有成。",
+    "summary": "有件事不必独自承担。把不同意见摆到桌上，找到大家都愿意出力的目标。",
+    "yaoci": [
+      "同人于门，无咎。",
+      "同人于宗，吝。",
+      "伏戎于莽，升其高陵，三岁不兴。",
+      "乘其庸，弗克攻，吉。",
+      "同人，先号啕而后笑。大师克相遇。",
+      "同人于郊，无悔。"
+    ],
+    "calendarTag": "吉",
+    "heluoSource": "需求示例",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10645635&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4140.html",
+    "heluoGradeUrl": "https://www.bmfsm.com/shengchenbazisuanming/zhouyisuanming/183862.html"
+  },
+  "14": {
+    "gua": "大有：元亨。",
+    "tuan": "大有，柔得尊位，大中而上下应之，曰大有。其德刚健而文明，应乎天而时行，是以元亨。",
+    "xiang": "火在天上，大有；君子以遏恶扬善，顺天休命。",
+    "guaNote": "大有是丰足之时，眼前条件充裕，可以有所作为。",
+    "xiangNote": "火在天上，明亮而照得远。君子借这样的清明，遏止有害的事，扶持正当的事。",
+    "heluoTag": "吉",
+    "heluoText": "手上的资源不妨分出一些，支持能带来长久好处的人或事。拥有得多，也意味着要管得住。",
+    "summary": "盘点一项有余的资源，把它用在真正缺它的地方。",
+    "yaoci": [
+      "无交害，匪咎，艰则无咎。",
+      "大轝以载，有攸往，无咎。",
+      "公用亨于天子，小人弗克。",
+      "匪其尫，无咎。",
+      "厥孚交如，威如；吉。",
+      "自天佑之，吉无不利。"
+    ],
+    "calendarTag": "吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10645712&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4141.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "15": {
+    "gua": "谦：亨，君子有终。",
+    "tuan": "谦，亨，天道下济而光明，地道卑而上行。天道亏盈而益谦，地道变盈而流谦，鬼神害盈而福谦，人道恶盈而好谦。谦尊而光，卑而不可逾，君子之终也。",
+    "xiang": "地中有山，谦；君子以裒多益寡，称物平施。",
+    "guaNote": "谦是有功而不自满。保持谦逊，事情才容易有始有终。",
+    "xiangNote": "高山藏在地中。君子取有余以补不足，按照实情公平分配。",
+    "heluoTag": "吉",
+    "heluoText": "听听贡献最少被看见的那个人。谦让并非回避责任，也可以是主动把功劳分清。",
+    "summary": "做成一件事后，说清是谁一起把它做成的。",
+    "yaoci": [
+      "谦谦君子，用涉大川，吉。",
+      "鸣谦，贞吉。",
+      "劳谦君子，有终吉。",
+      "无不利，㧑谦。",
+      "不富，以其邻，利用侵伐，无不利。",
+      "鸣谦，利用行师，征邑国。"
+    ],
+    "calendarTag": "吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=2106142&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4142.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "16": {
+    "gua": "豫：利建侯行师。",
+    "tuan": "豫，刚应而志行，顺以动，豫。豫，顺以动，故天地如之，而况建侯行师乎？天地以顺动，故日月不过，而四时不忒；圣人以顺动，则刑罚清而民服。豫之时义大矣哉！",
+    "xiang": "雷出地奋，豫。先王以作乐崇德，殷荐之上帝，以配祖考。",
+    "guaNote": "豫有和乐、振奋之意。在人心愿意响应时，适合组织行动。",
+    "xiangNote": "春雷从地中奋起。先王以音乐纪念先德，借共同的仪式凝聚人心。",
+    "heluoTag": "吉",
+    "heluoText": "可以借一件值得庆祝的事鼓舞同伴。兴致正好时，也别忘了商量庆祝之后怎样接着做。",
+    "summary": "留一点时间庆祝进展，再约好下一步。",
+    "yaoci": [
+      "鸣豫，凶。",
+      "介于石，不终日，贞吉。",
+      "盱豫，悔。迟有悔。",
+      "由豫，大有得。勿疑。朋盍戠。",
+      "贞疾，恒不死。",
+      "冥豫，成有渝，无咎。"
+    ],
+    "calendarTag": "吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10645735&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4143.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "17": {
+    "gua": "随：元亨。利贞。无咎。",
+    "tuan": "随，刚来而下柔，动而说，随。大亨贞，无咎，而天下随时，随时之义大矣哉！",
+    "xiang": "泽中有雷，随；君子以向晦入宴息。",
+    "guaNote": "随是顺应变化、与人同行；只要不丢掉正当的判断，跟随也能通达。",
+    "xiangNote": "雷藏泽中。君子到了夜晚便收工安息，不把白日的节奏硬带入夜里。",
+    "heluoTag": "小吉",
+    "heluoText": "听取身边人的节奏，必要时改一改原定安排。顺势而行，不等于什么意见都跟。",
+    "summary": "调整一次自己的节奏，仍保留一个不妥协的原则。",
+    "yaoci": [
+      "官有渝，贞吉。出门交有功。",
+      "系小子，失丈夫。",
+      "系丈夫，失小子。随，有求得利，居贞。",
+      "随有获，贞凶。有孚在道，以明，何咎。",
+      "孚于嘉，吉。",
+      "拘系之，乃从维之。王用亨于西山。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=13682578&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4144.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "18": {
+    "gua": "蛊：元亨。利涉大川。先甲三日，后甲三日。",
+    "tuan": "蛊，刚上而柔下，巽而止，蛊。蛊，元亨，而天下治也。利涉大川，往有事也。先甲三日，后甲三日，终则有始，天行也。",
+    "xiang": "山下有风，蛊；君子以振民育德。",
+    "guaNote": "蛊是积久成弊。整治可有出路，动手前需查来由，动手后还要追看结果。",
+    "xiangNote": "风在山下流动，郁滞之处有待疏通。君子振作人心，从根本上培育风气。",
+    "heluoTag": "凶",
+    "heluoText": "先调查老问题如何形成，再改造成它的习惯。只清掉面前的麻烦，很容易回到原点。",
+    "summary": "找出一个重复出现的问题，改掉让它复发的环节。",
+    "yaoci": [
+      "干父之蛊，有子考，无咎，厉终吉。",
+      "干母之蛊，不可贞。",
+      "干父之蛊，小有悔，无大咎。",
+      "裕父之蛊，往见吝。",
+      "干父之蛊，用誉。",
+      "不事王侯，高尚其事。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=2106145&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4145.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "19": {
+    "gua": "临：元亨。利贞。至于八月有凶。",
+    "tuan": "临，刚浸而长。说而顺，刚中而应，大亨以正，天之道也。至于八月有凶，消不久也。",
+    "xiang": "泽上有地，临；君子以教思无穷，容保民无疆。",
+    "guaNote": "临是靠近、督导，当下有利，但卦辞也提醒盛势会变，不能把顺利视作永久。",
+    "xiangNote": "土地靠近大泽。君子耐心施教、护持众人，不把照料变成短时的兴致。",
+    "heluoTag": "吉",
+    "heluoText": "适合走近正在做事的人，听听他们真实的需要。有余力的时候，正好为以后留出缓冲。",
+    "summary": "亲自听一次现场的意见，再决定怎样帮助。",
+    "yaoci": [
+      "咸临，贞吉。",
+      "咸临，吉无不利。",
+      "甘临，无攸利。既忧之，无咎。",
+      "至临，无咎。",
+      "知临，大君之宜，吉。",
+      "敦临，吉无咎。"
+    ],
+    "calendarTag": "吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=2106146&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4146.html",
+    "heluoGradeUrl": "https://www.bmfsm.com/shengchenbazisuanming/zhouyisuanming/184370.html"
+  },
+  "20": {
+    "gua": "观：盥而不荐，有孚颙若。",
+    "tuan": "大观在上，顺而巽，中正以观天下。观，盥而不荐，有孚颙若，下观而化也。观天之神道，而四时不忒，圣人以神道设教，而天下服矣。",
+    "xiang": "风行地上，观；先王以省方，观民设教。",
+    "guaNote": "盥洗已毕而祭献未开始，庄重的态度已可让人感受诚意。观，既是观看，也是被看见。",
+    "xiangNote": "风行地上，所及甚广。先王走访各处，先了解当地生活，再决定如何施教。",
+    "heluoTag": "小凶",
+    "heluoText": "局势在变时，多看几个角度再下判断。先记自己见到的事实，不把转述当作亲眼所见。",
+    "summary": "去现场观察一件小事，把看见的与猜测的分开。",
+    "yaoci": [
+      "童观，小人无咎，君子吝。",
+      "窥观，利女贞。",
+      "观我生，进退。",
+      "观国之光，利用宾于王。",
+      "观我生，君子无咎。",
+      "观其生，君子无咎。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10645159&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4147.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "21": {
+    "gua": "噬嗑：亨。利用狱。",
+    "tuan": "颐中有物，曰噬嗑，噬嗑而亨。刚柔分，动而明，雷电合而章。柔得中而上行，虽不当位，利用狱也。",
+    "xiang": "雷电噬嗑；先王以明罚敕法。",
+    "guaNote": "噬嗑像咬开阻隔之物。要让事情重新通行，必要时应按清楚的规则裁断。",
+    "xiangNote": "雷与电并现，既有威严又有光明。先王据此明示规章，使处罚有据可循。",
+    "heluoTag": "凶",
+    "heluoText": "阻碍不会因回避而消失。先查证卡在哪里，再以同一把尺子处理各方的责任。",
+    "summary": "把一个实际障碍说清，再照公开规则处理。",
+    "yaoci": [
+      "屦校灭趾，无咎。",
+      "噬肤灭鼻，无咎。",
+      "噬昔肉，遇毒；小吝，无咎。",
+      "噬干胏，得金矢，利艰贞，吉。",
+      "噬干肉，得黄金，贞厉，无咎。",
+      "何校灭耳，凶。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10645753&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4148.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "22": {
+    "gua": "贲：亨。小利有攸往。",
+    "tuan": "贲，亨；柔来而文刚，故亨。分刚上而文柔，故小利有攸往。刚柔交错，天文也；文明以止，人文也。观乎天文，以察时变；观乎人文，以化成天下。",
+    "xiang": "山下有火，贲；君子以明庶政，无敢折狱。",
+    "guaNote": "贲是修饰。适度整理能使小事顺畅，但不能只凭外表作出重大判断。",
+    "xiangNote": "山下有火，光能照见近处，却照不遍一切。君子能据此理清日常事务，对重大的裁决仍谨慎。",
+    "heluoTag": "小凶",
+    "heluoText": "外观漂亮可以吸引人，却不能代替实际准备。展示之前，试一试最核心的部分是否可靠。",
+    "summary": "既修饰表达，也核对支撑它的事实。",
+    "yaoci": [
+      "贲其趾，舍车而徒。",
+      "贲其须。",
+      "贲如濡如，永贞吉。",
+      "贲如皤如，白马翰如，匪寇婚媾。",
+      "贲于丘园，束帛戋戋，吝，终吉。",
+      "白贲，无咎。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=2405035&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4149.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "23": {
+    "gua": "剥：不利有攸往。",
+    "tuan": "剥，剥也，柔变刚也。不利有攸往，小人长也。顺而止之，观象也。君子尚消息盈虚，天行也。",
+    "xiang": "山附地上，剥；上以厚下，安宅。",
+    "guaNote": "剥是基础正在剥落。眼下不适合忙着开拓，应先识别哪里已经松动。",
+    "xiangNote": "山附着于地，根基薄弱便不能安稳。居于上位者，应先把下面的基础垫实。",
+    "heluoTag": "凶",
+    "heluoText": "继续加码可能使损耗更大。暂停一项次要计划，优先维护承受压力的基础。",
+    "summary": "找出最先松动的一环，先修它，再谈扩张。",
+    "yaoci": [
+      "剥床以足，蔑贞凶。",
+      "剥床以辨，蔑贞凶。",
+      "剥之，无咎。",
+      "剥床以肤，凶。",
+      "贯鱼，以宫人宠，无不利。",
+      "硕果不食，君子德车，小人剥庐。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10645800&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4150.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "24": {
+    "gua": "复：亨。出入无疾，朋来无咎。反复其道，七日来复，利有攸往。",
+    "tuan": "复亨；刚反，动而以顺行，是以出入无疾，朋来无咎。反复其道，七日来复，天行也。利有攸往，刚长也。复其见天地之心乎？",
+    "xiang": "雷在地中，复；先王以至日闭关，商旅不行，后不省方。",
+    "guaNote": "复是离开后重返正道。变化自有节律，重新开始时，可以循序前行。",
+    "xiangNote": "雷藏地下，生机尚在蓄积。先王在冬至让往来暂停，给万物以休息。",
+    "heluoTag": "小吉",
+    "heluoText": "出现转机时，不必急着追回全部进度。恢复一个日常的小习惯，更容易重新站稳。",
+    "summary": "重拾一件曾经对你有用的小事，今天先做一次。",
+    "yaoci": [
+      "不远复，无祇悔，元吉。",
+      "休复，吉。",
+      "频复，厉无咎。",
+      "中行独复。",
+      "敦复，无悔。",
+      "迷复，凶，有灾眚。用行师，终有大败，以其国君，凶；至于十年，不克征。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10643037&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4152.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "25": {
+    "gua": "无妄：元亨。利贞。其匪正有眚，不利有攸往。",
+    "tuan": "无妄，刚自外来，而为主于内。动而健，刚中而应，大亨以正，天之命也。其匪正有眚，不利有攸往。无妄之往，何之矣？天命不佑，行矣哉？",
+    "xiang": "天下雷行，物与无妄；先王以茂对时，育万物。",
+    "guaNote": "无妄是诚实自然，不以私意强求。不正当的行动即使看似有利，也会带来过失。",
+    "xiangNote": "雷行天下，万物因时生长。先王配合时节养育万物，不打乱各自的节奏。",
+    "heluoTag": "小吉",
+    "heluoText": "守住事实和本分。偶然的顺逆未必因为你做对或做错，不必为巧合硬找解释。",
+    "summary": "只答应自己做得到的事，不替未知作保证。",
+    "yaoci": [
+      "无妄，往吉。",
+      "不耕获，不菑畬，则利有攸往。",
+      "无妄之灾，或系之牛，行人之得，邑人之灾。",
+      "可贞，无咎。",
+      "无妄之疾，勿药有喜。",
+      "无妄，行有眚，无攸利。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10645038&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4153.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "26": {
+    "gua": "大畜：利贞，不家食吉，利涉大川。",
+    "tuan": "大畜，刚健笃实辉光，日新其德，刚上而尚贤。能止健，大正也。不家食吉，养贤也。利涉大川，应乎天也。",
+    "xiang": "天在山中，大畜；君子以多识前言往行，以畜其德。",
+    "guaNote": "大畜是长期积累。守正、走出去承担事务，积蓄才有越过险阻的一天。",
+    "xiangNote": "天在山中，是把广大力量蓄在内里的形象。君子多记先人的言与行，充实判断。",
+    "heluoTag": "小吉",
+    "heluoText": "眼下适合练本领、备工具。等承担更大的任务时，真正派上用场的是已经练熟的东西。",
+    "summary": "挑一项常用本领，扎实练习，而不只收藏资料。",
+    "yaoci": [
+      "有厉利已。",
+      "舆说輹。",
+      "良马逐，利艰贞，吉。日闲舆卫，利有攸往。",
+      "童牛之告，元吉。",
+      "豮豕之牙，吉。",
+      "何天之衢，亨。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10646304&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4159.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "27": {
+    "gua": "颐：贞吉。观颐，自求口实。",
+    "tuan": "颐贞吉，养正则吉也。观颐，观其所养也；自求口实，观其自养也。天地养万物，圣人养贤，以及万民；颐之时大矣哉！",
+    "xiang": "山下有雷，颐；君子以慎言语，节饮食。",
+    "guaNote": "颐与养有关。看看自己靠什么维持生活，又把精力花去滋养什么。",
+    "xiangNote": "山下有雷，取有节制的动静之象。君子谨慎开口，也节制饮食。",
+    "heluoTag": "小凶",
+    "heluoText": "注意进入身体和心里的东西，也注意从你口中说出去的话。留意一处长期被忽略的消耗。",
+    "summary": "今天留心一次吃饭或交谈，辨别什么真正有益。",
+    "yaoci": [
+      "舍尔灵龟，观我朵颐，凶。",
+      "颠颐，拂经，于丘颐，征凶。",
+      "拂颐，贞凶，十年勿用，无攸利。",
+      "颠颐吉，虎视眈眈，其欲逐逐，无咎。",
+      "拂经，居贞吉，不可涉大川。",
+      "由颐，厉吉，利涉大川。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10643091&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4164.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "28": {
+    "gua": "大过：栋桡，利有攸往，亨。",
+    "tuan": "大过，大者过也。栋桡，本末弱也。刚过而中，巽而说行，利有攸往，乃亨。大过之时大矣哉！",
+    "xiang": "泽灭木，大过。君子以独立不惧，遁世无闷。",
+    "guaNote": "大过以屋梁压弯为喻。负担已超常，要设法转移或补强，不能任它继续。",
+    "xiangNote": "泽水漫过树木。君子即使暂时无人同行，也能在压力中守住志向。",
+    "heluoTag": "凶",
+    "heluoText": "已经超负荷时，再硬撑不等于负责。先找能分担的人，或把一件次要事务推迟。",
+    "summary": "把最重的一项负担分出去，给自己留下余量。",
+    "yaoci": [
+      "藉用白茅，无咎。",
+      "枯杨生稊，老夫得其女妻，无不利。",
+      "栋桡，凶。",
+      "栋隆，吉。有它吝。",
+      "枯杨生华，老妇得其士夫，无咎无誉。",
+      "过涉灭顶，凶，无咎。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10645184&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4167.html",
+    "heluoGradeUrl": "https://www.bmfsm.com/shengchenbazisuanming/zhouyisuanming/184384.html"
+  },
+  "29": {
+    "gua": "习坎：有孚，维心亨。行有尚。",
+    "tuan": "习坎，重险也。水流而不盈，行险而不失其信。维心亨，乃以刚中也。行有尚，往有功也。天险不可升也，地险山川丘陵也，王公设险以守其国，坎之时用大矣哉！",
+    "xiang": "水洊至，习坎；君子以常德行，习教事。",
+    "guaNote": "习坎是险处接连而来。保持可信的态度和清醒的内心，行动才可能找到路径。",
+    "xiangNote": "水一遍遍到来。君子把日常德行做稳，反复练习遇事所需的本领。",
+    "heluoTag": "凶",
+    "heluoText": "风险重叠时，一次只过一关。先确认落脚处和回头路，再讨论更远的目标。",
+    "summary": "检查下一步是否安全；能停下来求助，也是一种本领。",
+    "yaoci": [
+      "习坎，入于坎窞，凶。",
+      "坎有险，求小得。",
+      "来之坎坎，险且枕，入于坎窞，勿用。",
+      "尊酒簋，贰用缶。内约自牖，终无咎。",
+      "坎不盈，禔既平，无咎。",
+      "系用徽𬙊，寘于丛棘，三岁不得，凶。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10646381&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4168.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "30": {
+    "gua": "离：利贞。亨。畜牝牛，吉。",
+    "tuan": "离，丽也；日月丽乎天，百谷草木丽乎土，重明以丽乎正，乃化成天下。柔丽乎中正，故亨；是以畜牝牛吉也。",
+    "xiang": "明两作离，大人以继明照于四方。",
+    "guaNote": "离有附着、光明之意。找到正当的依托，柔顺有耐心，事才容易通畅。",
+    "xiangNote": "光明前后相续。大人使光明延续，照见周遭，使好事能被更多人接手。",
+    "heluoTag": "小吉",
+    "heluoText": "凭借清楚的事实和可靠的关系，可以稳步向前。不要为了显得耀眼而忽略依靠。",
+    "summary": "确认消息的来源，再把清楚有用的部分传下去。",
+    "yaoci": [
+      "履错然，敬之无咎。",
+      "黄离，元吉。",
+      "日昃之离，不鼓缶而歌，则大耋之差，凶。",
+      "突如其来如，焚如，死如，弃如。",
+      "出涕沱若，戚嗟若，吉。",
+      "王用出征，有嘉折首，获匪其丑，无咎。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10646424&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4169.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "31": {
+    "gua": "咸：亨。利贞。取女吉。",
+    "tuan": "咸，感也。柔上而刚下，二气感应以相与，止而说，男下女，是以亨利贞，取女吉也。天地感而万物化生，圣人感人心而天下和平；观其所感，而天地万物之情可见矣！",
+    "xiang": "山上有泽，咸；君子以虚受人。",
+    "guaNote": "咸是互相感应。以正当的方式接近对方，关系才有良好的开端。",
+    "xiangNote": "山上有泽。君子让心里留出空间，才能容纳他人的声音。",
+    "heluoTag": "小吉",
+    "heluoText": "别把揣测当作默契。先听完对方想说的话，再谈你愿意如何回应。",
+    "summary": "问一个开放的问题，认真听到对方说完。",
+    "yaoci": [
+      "咸其拇。",
+      "咸其腓，凶，居吉。",
+      "咸其股，执其随，往吝。",
+      "贞吉悔亡，憧憧往来，朋从尔思。",
+      "咸其脢，无悔。",
+      "咸其辅，颊，舌。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10646450&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4170.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "32": {
+    "gua": "恒：亨，无咎。利贞，利有攸往。",
+    "tuan": "恒，久也。刚上而柔下，雷风相与，巽而动，刚柔皆应，恒。恒亨无咎，利贞；久于其道也，天地之道，恒久而不已也。利有攸往，终则有始也。日月得天，而能久照，四时变化，而能久成，圣人久于其道，而天下化成；观其所恒，而天地万物之情可见矣！",
+    "xiang": "雷风，恒；君子以立不易方。",
+    "guaNote": "恒是持久。方向正、办法可持续，事情就能走得长远。",
+    "xiangNote": "雷与风相伴。君子借此确立志向，变化中仍不轻易改掉根本方向。",
+    "heluoTag": "小吉",
+    "heluoText": "持续做得到，比一时做得多更可靠。把目标缩到忙碌的一天也能完成。",
+    "summary": "把一个长期打算变成明天还愿意重复的小动作。",
+    "yaoci": [
+      "浚恒，贞凶，无攸利。",
+      "悔亡。",
+      "不恒其德，或承之羞，贞吝。",
+      "田无禽。",
+      "恒其德，贞，妇人吉，夫子凶。",
+      "震恒，凶。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10646486&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4171.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "33": {
+    "gua": "遁：亨。小利贞。",
+    "tuan": "遁亨，遁而亨也。刚当位而应，与时行也。小利贞，浸而长也。遁之时义大矣哉！",
+    "xiang": "天下有山，遁；君子以远小人，不恶而严。",
+    "guaNote": "遁是适时退避。退出不合宜的位置，仍能保全正当的志向。",
+    "xiangNote": "山在天下，天与山自有距离。君子同不合适的人保持界限，无须用恶言对抗。",
+    "heluoTag": "凶",
+    "heluoText": "若一场拉扯不断耗费力气，可以先退出，留待有更好条件时再谈。",
+    "summary": "与一件无益的争执拉开距离，把精力收回来。",
+    "yaoci": [
+      "遁尾，厉，勿用有攸往。",
+      "执之用黄牛之革，莫之胜说。",
+      "系遁，有疾厉，畜臣妾吉。",
+      "好遁君子吉，小人否。",
+      "嘉遁，贞吉。",
+      "肥遁，无不利。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10645108&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4172.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "34": {
+    "gua": "大壮：利贞。",
+    "tuan": "大壮，大者壮也。刚以动，故壮。大壮利贞；大者正也。正大而天地之情可见矣！",
+    "xiang": "雷在天上，大壮；君子以非礼弗履。",
+    "guaNote": "大壮是力量正在增长。力量本身不能决定是非，越有力量越要守正。",
+    "xiangNote": "雷在天上，声势盛大。君子以礼约束自己，有能力做的事也要问是否合宜。",
+    "heluoTag": "小吉",
+    "heluoText": "势头强劲时尤其要慢半拍。看清别人能否承受，不把能赢当成必须赢。",
+    "summary": "今天行使某种权力之前，想一想它会给谁带来负担。",
+    "yaoci": [
+      "壮于趾，征凶，有孚。",
+      "贞吉。",
+      "小人用壮，君子用罔，贞厉。羝羊触藩，羸其角。",
+      "贞吉悔亡，藩决不羸，壮于大轝之腹。",
+      "丧羊于易，无悔。",
+      "羝羊触藩，不能退，不能遂，无攸利，艰则吉。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10646529&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4173.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "35": {
+    "gua": "晋：康侯用锡马蕃庶，昼日三接。",
+    "tuan": "晋，进也。明出地上，顺而丽乎大明，柔进而上行。是以康侯用锡马蕃庶，昼日三接也。",
+    "xiang": "明出地上，晋；君子以自昭明德。",
+    "guaNote": "晋是向明而进。卦辞以康侯受赏、一天多次被接见，形容才能得到看见与任用。",
+    "xiangNote": "太阳升出地面。君子借日光自照，让自己的德行更加清明。",
+    "heluoTag": "吉",
+    "heluoText": "适合把进展展示给需要知道的人。清楚说明事实和下一步，比只报喜更能建立信任。",
+    "summary": "拿出一项实实在在的进展，让它被需要的人看见。",
+    "yaoci": [
+      "晋如，摧如，贞吉。罔孚，裕无咎。",
+      "晋如，愁如，贞吉。受兹介福，于其王母。",
+      "众允，悔亡。",
+      "晋如鼫鼠，贞厉。",
+      "悔亡，矢得勿恤，往吉无不利。",
+      "晋其角，维用伐邑，厉吉无咎，贞吝。"
+    ],
+    "calendarTag": "吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10646579&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4174.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "36": {
+    "gua": "明夷：利艰贞。",
+    "tuan": "明入地中，明夷。内文明而外柔顺，以蒙大难，文王以之。利艰贞，晦其明也，内难而能正其志，箕子以之。",
+    "xiang": "明入地中，明夷；君子以莅众，用晦而明。",
+    "guaNote": "明夷是光明受到遮蔽。艰难时仍需守住正道，也要懂得保护自己。",
+    "xiangNote": "太阳隐入地下。君子处理人事时可以保留锋芒，内心仍保持明辨。",
+    "heluoTag": "凶",
+    "heluoText": "环境暂时不利于公开表达时，可选择更安全的渠道，把要紧的原则和证据保留下来。",
+    "summary": "遇到压力，分清可以暂缓表达的意见和必须守住的底线。",
+    "yaoci": [
+      "明夷于飞，垂其翼。君子于行，三日不食，有攸往，主人有言。",
+      "明夷，夷于左股，用拯马壮，吉。",
+      "明夷于南狩，得其大首，不可疾贞。",
+      "入于左腹，获明夷之心，于出门庭。",
+      "箕子之明夷，利贞。",
+      "不明晦，初登于天，后入于地。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10644507&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4175.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "37": {
+    "gua": "家人：利女贞。",
+    "tuan": "家人，女正位乎内，男正位乎外，男女正，天地之大义也。家人有严君焉，父母之谓也。父父，子子，兄兄，弟弟，夫夫，妇妇，而家道正；正家而天下定矣。",
+    "xiang": "风自火出，家人；君子以言有物，而行有恒。",
+    "guaNote": "卦辞从古代家庭分工谈守正。放在今天，可以思考每个成员如何承担约定好的责任。",
+    "xiangNote": "风从火出，影响由内向外。君子说话有内容，行动有始终，让亲近的人可以依靠。",
+    "heluoTag": "小吉",
+    "heluoText": "亲近也需要清楚的约定。与其猜谁“本来就该做”，不如当面谈妥怎样分担。",
+    "summary": "和家人或伙伴谈清一项日常分工，并按约完成。",
+    "yaoci": [
+      "闲有家，悔亡。",
+      "无攸遂，在中馈，贞吉。",
+      "家人嗃嗃，悔厉吉；妇子嘻嘻，终吝。",
+      "富家，大吉。",
+      "王假有家，勿恤。吉。",
+      "有孚威如，终吉。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=2405005&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4176.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "38": {
+    "gua": "睽：小事吉。",
+    "tuan": "睽，火动而上，泽动而下；二女同居，其志不同行；说而丽乎明，柔进而上行，得中而应乎刚；是以小事吉。天地睽，而其事同也；男女睽，而其志通也；万物睽，而其事类也；睽之时用大矣哉！",
+    "xiang": "上火下泽，睽；君子以同而异。",
+    "guaNote": "睽是看法、方向不一。大事难合时，仍有可以一起做好的小事。",
+    "xiangNote": "火焰向上，泽水居下。君子在共同之中保留差异，不要求人人相同。",
+    "heluoTag": "凶",
+    "heluoText": "暂时别强求重要问题上的一致。可以从一个分歧较小的细节试合作。",
+    "summary": "寻找一件彼此都同意的小事，先把它做好。",
+    "yaoci": [
+      "悔亡，丧马勿逐，自复；见恶人无咎。",
+      "遇主于巷，无咎。",
+      "见舆曳，其牛𧤊，其人天且劓，无初有终。",
+      "睽孤，遇元夫，交孚，厉无咎。",
+      "悔亡，厥宗噬肤，往何咎。",
+      "睽孤，见豕负涂，载鬼一车，先张之弧，后说之弧，匪寇婚媾，往遇雨则吉。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10646622&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4177.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "39": {
+    "gua": "蹇：利西南，不利东北；利见大人，贞吉。",
+    "tuan": "蹇，难也，险在前也。见险而能止，知矣哉！蹇利西南，往得中也；不利东北，其道穷也。利见大人，往有功也。当位贞吉，以正邦也。蹇之时用大矣哉！",
+    "xiang": "山上有水，蹇；君子以反身修德。",
+    "guaNote": "蹇是行路艰难。卦辞以方向的利与不利说明绕开险阻，也看重向有经验的人求助。",
+    "xiangNote": "山上有水，前路不易。君子遇阻时也回头检视自己能调整的部分。",
+    "heluoTag": "凶",
+    "heluoText": "出路不一定在正前方。请熟悉情况的人一起辨路，比一味加快脚步更有用。",
+    "summary": "原路走不通时，试试换路线，或开口请一位向导。",
+    "yaoci": [
+      "往蹇，来誉。",
+      "王臣蹇蹇，匪躬之故。",
+      "往蹇来反。",
+      "往蹇来连。",
+      "大蹇朋来。",
+      "往蹇来硕，吉；利见大人。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=2405036&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4179.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "40": {
+    "gua": "解：利西南，无所往，其来复吉。有攸往，夙吉。",
+    "tuan": "解，险以动，动而免乎险，解。解利西南，往得众也。其来复吉，乃得中也。有攸往夙吉，往有功也。天地解，而雷雨作，雷雨作，而百果草木皆甲坼，解之时义大矣哉！",
+    "xiang": "雷雨作，解；君子以赦过宥罪。",
+    "guaNote": "解是险难松开。事情若已解决便可回归正常；若还有事要做，宜及时处理。",
+    "xiangNote": "雷雨兴起，积聚的紧张得到舒解。君子对已知的过失，给改正和宽宥留下余地。",
+    "heluoTag": "吉",
+    "heluoText": "出现和解的窗口，应先解最紧的一结。解释清楚之后，不必一再追究旧账。",
+    "summary": "把一件可以结束的纠纷收好，不让它占着今天。",
+    "yaoci": [
+      "无咎。",
+      "田获三狐，得黄矢，贞吉。",
+      "负且乘，致寇至，贞吝。",
+      "解而拇，朋至斯孚。",
+      "君子惟有解，吉；有孚于小人。",
+      "公用射隼，于高墉之上，获之，无不利。"
+    ],
+    "calendarTag": "吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10646666&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4180.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "41": {
+    "gua": "损：有孚，元吉。无咎，可贞，利有攸往。曷之用？二簋可用享。",
+    "tuan": "损，损下益上，其道上行。损而有孚，元吉，无咎，可贞，利有攸往。曷之用？二簋可用享；二簋应有时。损刚益柔有时，损益盈虚，与时偕行。",
+    "xiang": "山下有泽，损；君子以惩忿窒欲。",
+    "guaNote": "损指有所减省。祭物虽简，只要诚实合宜，也可以表达心意。",
+    "xiangNote": "山下有泽。君子从约束自己的怒气和欲望入手，减少不必要的消耗。",
+    "heluoTag": "小吉",
+    "heluoText": "付出可以帮助别人，但也需量力。先分清哪些支出体现心意，哪些只是撑面子。",
+    "summary": "今天主动减去一项多余的负担，把空间还给重要的事。",
+    "yaoci": [
+      "祀事遄往，无咎，酌损之。",
+      "利贞，征凶，弗损益之。",
+      "三人行，则损一人；一人行，则得其友。",
+      "损其疾，使遄有喜，无咎。",
+      "或益之，十朋之龟弗克违，元吉。",
+      "弗损益之，无咎，贞吉，利有攸往，得臣无家。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10646704&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4181.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "42": {
+    "gua": "益：利有攸往。利涉大川。",
+    "tuan": "益，损上益下，民说无疆，自上下下，其道大光。利有攸往，中正有庆。利涉大川，木道乃行。益动而巽，日进无疆。天施地生，其益无方。凡益之道，与时偕行。",
+    "xiang": "风雷，益；君子以见善则迁，有过则改。",
+    "guaNote": "益是有所增益。机会与资源具备时，可以前行，也可以合力渡过难关。",
+    "xiangNote": "风和雷互相助长。君子见人有可取之处就学习，发现自己的过错就改。",
+    "heluoTag": "小吉",
+    "heluoText": "当下得到的帮助，可以转手扩展为共同的好处。把机会放到最能发挥作用的人手里。",
+    "summary": "学身边的人一个长处，或把已有的便利分享给别人。",
+    "yaoci": [
+      "利用为大作，元吉，无咎。",
+      "或益之，十朋之龟弗克违，永贞吉。王用享于帝，吉。",
+      "益之用凶事，无咎。有孚中行，告公用圭。",
+      "中行，告公从。利用为依迁国。",
+      "有孚惠心，勿问元吉。有孚惠我德。",
+      "莫益之，或击之，立心勿恒，凶。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10646726&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4182.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "43": {
+    "gua": "夬：扬于王庭，孚号，有厉，告自邑，不利即戎，利有攸往。",
+    "tuan": "夬，决也，刚决柔也。健而说，决而和，扬于王庭，柔乘五刚也。孚号有厉，其危乃光也。告自邑，不利即戎，所尚乃穷也。利有攸往，刚长乃终也。",
+    "xiang": "泽上于天，夬；君子以施禄及下，居德则忌。",
+    "guaNote": "夬是作出决断。应公开说明问题并保持警惕；卦辞也提醒，不以动武作为出路。",
+    "xiangNote": "泽水升到天上，积得太满终要下行。君子将所得惠及他人，不独占好处。",
+    "heluoTag": "凶",
+    "heluoText": "拖延已久的问题需要明确表态。说清依据、给相关人留回应空间，能减少决断后的冲突。",
+    "summary": "对一个该解决的问题给出明确答复，并解释原因。",
+    "yaoci": [
+      "壮于前趾，往不胜为咎。",
+      "惕号，莫夜有戎，勿恤。",
+      "壮于頄，有凶。君子夬夬，独行遇雨，若濡有愠，无咎。",
+      "臀无肤，其行次且。牵羊悔亡，闻言不信。",
+      "苋陆夬夬，中行无咎。",
+      "无号，终有凶。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=2405003&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4183.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "44": {
+    "gua": "姤：女壮，勿用取女。",
+    "tuan": "姤，遇也，柔遇刚也。勿用取女，不可与长也。天地相遇，品物咸章也。刚遇中正，天下大行也。姤之时义大矣哉！",
+    "xiang": "天下有风，姤；后以施命诰四方。",
+    "guaNote": "姤是突然而遇。卦辞用古代婚配作比，提醒人不要把初次相遇立即当成适合长久结合。",
+    "xiangNote": "风行天下，所到之处广远。古人以此比喻把政令传达各方。",
+    "heluoTag": "凶",
+    "heluoText": "突如其来的机会或人际邀请，宜先了解条件和影响。新鲜感过去后，再决定是否承诺。",
+    "summary": "给意外出现的选项留一个观察期，先别仓促绑定。",
+    "yaoci": [
+      "系于金柅，贞吉，有攸往，见凶，羸豕，孚，蹢躅。",
+      "包有鱼，无咎，不利宾。",
+      "臀无肤，其行次且，厉，无大咎。",
+      "包无鱼，起凶。",
+      "以杞包瓜，含章，有陨自天。",
+      "姤其角，吝，无咎。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10646826&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4184.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "45": {
+    "gua": "萃：王假有庙，利见大人，亨。利贞。用大牲吉，利有攸往。",
+    "tuan": "萃，聚也；顺以说，刚中而应，故聚也。王假有庙，致孝享也。利见大人亨，聚以正也。用大牲吉，利有攸往，顺天命也。观其所聚，而天地万物之情可见矣。",
+    "xiang": "泽上于地，萃；君子以除戎器，戒不虞。",
+    "guaNote": "萃是会聚。卦辞写众人聚于宗庙、会见主事者，说明相聚还需要共同的中心。",
+    "xiangNote": "泽水汇在地面，聚得多也可能生变。君子事先整备，以防意外。",
+    "heluoTag": "吉",
+    "heluoText": "人手和资源聚到一起，可以成事，也容易忙乱。先说清为何相聚，再安排责任和备选方案。",
+    "summary": "召集人之前，先写下一句话说明大家为何而来。",
+    "yaoci": [
+      "有孚不终，乃乱乃萃，若号一握为笑，勿恤，往无咎。",
+      "引吉，无咎，孚乃利用禴。",
+      "萃如，嗟如，无攸利，往无咎，小吝。",
+      "大吉，无咎。",
+      "萃有位，无咎。匪孚，元永贞，悔亡。",
+      "赍资涕洟，无咎。"
+    ],
+    "calendarTag": "吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10647546&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4185.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "46": {
+    "gua": "升：元亨，用见大人，勿恤，南征吉。",
+    "tuan": "柔以时升，巽而顺，刚中而应，是以大亨。用见大人，勿恤；有庆也。南征吉，志行也。",
+    "xiang": "地中生木，升；君子以顺德，积小以高大。",
+    "guaNote": "升是向上生长。可以求教于有经验的人，不必因暂时位置低便过分忧虑。",
+    "xiangNote": "树木从地下生长。君子把小的善行和积累不断接上，逐渐长成大事。",
+    "heluoTag": "吉",
+    "heluoText": "向上的变化往往要经过许多不显眼的步骤。找一个可以验证的小台阶，踏稳再走。",
+    "summary": "把目标拆成台阶，今天只攀其中一级。",
+    "yaoci": [
+      "允升，大吉。",
+      "孚乃利用禴，无咎。",
+      "升虚邑。",
+      "王用享于岐山，吉无咎。",
+      "贞吉，升阶。",
+      "冥升，利于不息之贞。"
+    ],
+    "calendarTag": "吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10646879&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4186.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "47": {
+    "gua": "困：亨，贞大人吉，无咎，有言不信。",
+    "tuan": "困，刚掩也。险以说，困而不失其所，亨；其唯君子乎？贞大人吉，以刚中也。有言不信，尚口乃穷也。",
+    "xiang": "泽无水，困；君子以致命遂志。",
+    "guaNote": "困中也能守正。身处困局，自己的话未必立刻被相信，不能只靠解释换取信任。",
+    "xiangNote": "泽中无水，是资源匮乏的景象。君子遇困仍重视自己真正想守护的志向。",
+    "heluoTag": "凶",
+    "heluoText": "暂时施展不开时，先保证基本需要。把有限的力气放在一个能维持的承诺上。",
+    "summary": "说服不了别人时，先用一个能完成的小行动作答。",
+    "yaoci": [
+      "臀困于株木，入于幽谷，三岁不觌。",
+      "困于酒食，朱绂方来，利用亨祀，征凶，无咎。",
+      "困于石，据于蒺蔾，入于其宫，不见其妻，凶。",
+      "来荼荼，困于金轝，吝，有终。",
+      "劓刖，困于赤绂，乃徐有说，利用祭祀。",
+      "困于葛藟，于臲卼，曰动悔。有悔，征吉。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10647032&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4187.html",
+    "heluoGradeUrl": "https://www.bmfsm.com/shengchenbazisuanming/zhouyisuanming/185127.html"
+  },
+  "48": {
+    "gua": "井：改邑不改井，无丧无得，往来井井。汔至亦未繘井。羸其瓶，凶。",
+    "tuan": "巽乎水而上水，井；井养而不穷也。改邑不改井，乃以刚中也。汔至亦未繘井，未有功也。羸其瓶，是以凶也。",
+    "xiang": "木上有水，井；君子以劳民劝相。",
+    "guaNote": "聚落可以迁移，井仍供人取水。快打上水却损了水瓶，说明最后一环同样要紧。",
+    "xiangNote": "木上承水，取井中汲水之象。君子关照劳作的人，鼓励相互帮助。",
+    "heluoTag": "小吉",
+    "heluoText": "平常用惯的工具和关系，也需要维护。不妨检查那件大家都默认它会正常工作的东西。",
+    "summary": "维护一项公共资源，让下一位使用它的人也能受益。",
+    "yaoci": [
+      "井泥不食，旧井无禽。",
+      "井谷射鲋，瓮敝漏。",
+      "井渫不食，为我心恻，可用汲，王明，并受其福。",
+      "井甃，无咎。",
+      "井冽，寒泉食。",
+      "井收勿幕，有孚元吉。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10645240&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4188.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "49": {
+    "gua": "革：已日乃孚，元亨。利贞。悔亡。",
+    "tuan": "革，水火相息，二女同居，其志不相得，曰革。已日乃孚；革而信也。文明以说，大亨以正，革而当，其悔乃亡。天地革而四时成，汤武革命，顺乎天而应乎人，革之时义大矣哉！",
+    "xiang": "泽中有火，革；君子以治历明时。",
+    "guaNote": "革是更改旧制。时机到了，人们信服了，变革才可能顺利，减少事后反悔。",
+    "xiangNote": "泽中有火，两种力量相互作用。君子用校订历法的细致来把握时序。",
+    "heluoTag": "小吉",
+    "heluoText": "若确需改变，先说明为什么是现在。让受影响的人了解新办法，试行后再调整。",
+    "summary": "给一项改变说清原因、开始时间和复看结果的日子。",
+    "yaoci": [
+      "巩用黄牛之革。",
+      "已日乃革之，征吉，无咎。",
+      "征凶，贞厉，革言三就，有孚。",
+      "悔亡，有孚改命，吉。",
+      "大人虎变，未占有孚。",
+      "君子豹变，小人革面，征凶，居贞吉。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10643173&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4189.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "50": {
+    "gua": "鼎：元吉，亨。",
+    "tuan": "鼎，象也。以木巽火，亨饪也。圣人亨以享上帝，而大亨以养圣贤。巽而耳目聪明，柔进而上行，得中而应乎刚，是以元亨。",
+    "xiang": "木上有火，鼎；君子以正位凝命。",
+    "guaNote": "鼎有烹饪和礼器之意，卦辞以吉、亨说明条件合宜时能成事。",
+    "xiangNote": "木柴上有火，食物由此烹成。君子安定位置、承担职责，使事情有所依托。",
+    "heluoTag": "吉",
+    "heluoText": "旧材料在合适的人手里也能做出新东西。把任务交给合适的人，并让他有完成的条件。",
+    "summary": "重新配一次人和事，让合适的人有合适的工具。",
+    "yaoci": [
+      "鼎颠趾，利出否，得妾以其子，无咎。",
+      "鼎有实，我仇有疾，不我能即，吉。",
+      "鼎耳革，其行塞，雉膏不食，方雨亏悔，终吉。",
+      "鼎折足，覆公𫗧，其刑渥，凶。",
+      "鼎黄耳金铉，利贞。",
+      "鼎玉铉，大吉，无不利。"
+    ],
+    "calendarTag": "吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10647086&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4190.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "51": {
+    "gua": "震：亨。震来虩虩，笑言哑哑。震惊百里，不丧匕鬯。",
+    "tuan": "震，亨。震来虩虩，恐致福也。笑言哑哑，后有则也。震惊百里，惊远而惧迩也。出可以守宗庙社稷，以为祭主也。",
+    "xiang": "洊雷，震；君子以恐惧修省。",
+    "guaNote": "突如其来的震响会令人恐惧，但人在慌乱中仍可守住手里的要务。",
+    "xiangNote": "雷声接连响起。君子用由惊而生的警觉检查自己，把害怕变成修正的机会。",
+    "heluoTag": "小吉",
+    "heluoText": "事情突然变化时，先稳住最要紧的步骤。恢复秩序后，再判断这次动静究竟意味着什么。",
+    "summary": "受惊时先停一下，确认安全后再做下一件事。",
+    "yaoci": [
+      "震来虩虩，后笑言哑哑，吉。",
+      "震来厉，亿丧贝，跻于九陵，勿逐，七日得。",
+      "震苏苏，震行无眚。",
+      "震遂泥。",
+      "震往来厉，亿无丧，有事。",
+      "震索索，视矍矍，征凶。震不于其躬，于其邻，无咎。婚媾有言。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10644930&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4192.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "52": {
+    "gua": "艮：艮其背，不获其身，行其庭，不见其人，无咎。",
+    "tuan": "艮，止也。时止则止，时行则行，动静不失其时，其道光明。艮其止，止其所也。上下敌应，不相与也。是以不获其身，行其庭不见其人，无咎也。",
+    "xiang": "兼山，艮；君子以思不出其位。",
+    "guaNote": "艮是知止。能在应当停下的地方止住，才不会被外界牵着走。",
+    "xiangNote": "两座山相叠，安然有界。君子考虑事情时也看清自己的职责和范围。",
+    "heluoTag": "小凶",
+    "heluoText": "越是着急，越不宜强行推进。主动设一个停止条件，能让精力留给真正可做的事。",
+    "summary": "给一件迟迟放不下的事设定今天的停止点。",
+    "yaoci": [
+      "艮其趾，无咎，利永贞。",
+      "艮其腓，不拯其随，其心不快。",
+      "艮其限，裂其夤，厉阍心。",
+      "艮其身，无咎。",
+      "艮其辅，言有孚，悔亡。",
+      "敦艮，吉。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10647135&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4193.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "53": {
+    "gua": "渐：女归吉，利贞。",
+    "tuan": "渐之进也，女归吉也。进得位，往有功也。进以正，可以正邦也。其位刚，得中也。止而巽，动不穷也。",
+    "xiang": "山上有木，渐；君子以居贤德，善俗。",
+    "guaNote": "渐以古代婚嫁循礼为喻，重在依次推进、保持正当，而不图一蹴而就。",
+    "xiangNote": "树生山上，生长缓慢而稳定。君子长久涵养品德，逐渐影响身边的风气。",
+    "heluoTag": "小吉",
+    "heluoText": "不要只看今天有没有大成果。让连续的小进展留下痕迹，更容易看清方向。",
+    "summary": "记下一点微小但确实的进展，不跳过该走的步骤。",
+    "yaoci": [
+      "鸿渐于干，小子厉，有言，无咎。",
+      "鸿渐于磐，饮食衎衎，吉。",
+      "鸿渐于陆，夫征不复，妇孕不育，凶；利御寇。",
+      "鸿渐于木，或得其桷，无咎。",
+      "鸿渐于陵，妇三岁不孕，终莫之胜，吉。",
+      "鸿渐于陆，其羽可用为仪，吉。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=2560535&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4194.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "54": {
+    "gua": "归妹：征凶，无攸利。",
+    "tuan": "归妹，天地之大义也。天地不交，而万物不兴，归妹人之终始也。说以动，所归妹也。征凶，位不当也。无攸利，柔乘刚也。",
+    "xiang": "泽上有雷，归妹；君子以永终知敝。",
+    "guaNote": "归妹取古代婚配为象。关系与时机尚未妥当，贸然推进往往不利。",
+    "xiangNote": "泽上有雷，动得很快。君子在事情开始时也想到它的结局，看清可能留下的弊端。",
+    "heluoTag": "凶",
+    "heluoText": "面对关系或承诺，先确认双方是否有选择权、能否长久承担。急于定下名分反而容易失衡。",
+    "summary": "在答应一项长期承诺之前，先谈清彼此的真实意愿。",
+    "yaoci": [
+      "归妹以娣，跛能履，征吉。",
+      "眇能视，利幽人之贞。",
+      "归妹以须，反归以娣。",
+      "归妹愆期，迟归有时。",
+      "帝乙归妹，其君之袂，不如其娣之袂良，月几望，吉。",
+      "女承筐无实，士刲羊无血，无攸利。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10647182&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4195.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "55": {
+    "gua": "丰：亨。王假之，勿忧，宜日中。",
+    "tuan": "丰，大也。明以动，故丰。王假之，尚大也。勿忧宜日中，宜照天下也。日中则昃，月盈则食，天地盈虚，与时消息，而况于人乎？况于鬼神乎？",
+    "xiang": "雷电皆至，丰；君子以折狱致刑。",
+    "guaNote": "丰是盛大充足。如日中天时应把握眼前，卦辞劝人不必因盛势将变而先自忧愁。",
+    "xiangNote": "雷与电同时到来，声威与明察兼有。君子据此辨清案情，再作裁断。",
+    "heluoTag": "小吉",
+    "heluoText": "条件充足时适合完成重要工作。高峰也有时限，把收获整理好，将来仍能受用。",
+    "summary": "趁条件好完成一件要事，并为它留下清楚的交接。",
+    "yaoci": [
+      "遇其配主，虽旬无咎，往有尚。",
+      "丰其蔀，日中见斗，往得疑疾，有孚发若，吉。",
+      "丰其沛，日中见沬，折其右肱，无咎。",
+      "丰其蔀，日中见斗，遇其夷主，吉。",
+      "来章，有庆誉，吉。",
+      "丰其屋，蔀其家，窥其户，阒其无人，三岁不觌，凶。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10645290&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4196.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "56": {
+    "gua": "旅：小亨，旅贞吉。",
+    "tuan": "旅，小亨，柔得中乎外，而顺乎刚，止而丽乎明，是以小亨，旅贞吉也。旅之时义大矣哉！",
+    "xiang": "山上有火，旅；君子以明慎用刑，而不留狱。",
+    "guaNote": "旅居在外，只能求小处亨通。处在陌生环境，更要守信、谨慎行事。",
+    "xiangNote": "火在山上，移动不久留。君子办案明察谨慎，同时避免无故拖延。",
+    "heluoTag": "凶",
+    "heluoText": "暂住、出差或进入新团队时，先弄懂当地的规矩。不熟悉的重大决定可以晚一点作。",
+    "summary": "到陌生场合先确认一条规则，再做一个小尝试。",
+    "yaoci": [
+      "旅琐琐，斯其所取灾。",
+      "旅即次，怀其资，得僮仆贞。",
+      "旅焚其次，丧其僮仆，贞厉。",
+      "旅于处，得其资斧，我心不快。",
+      "射雉一矢亡，终以誉命。",
+      "鸟焚其巢，旅人先笑后号咷。丧牛于易，凶。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10647234&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4197.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "57": {
+    "gua": "巽：小亨。利有攸往。利见大人。",
+    "tuan": "重巽以申命，刚巽乎中正而志行。柔皆顺乎刚，是以小亨，利有攸往，利见大人。",
+    "xiang": "随风，巽；君子以申命行事。",
+    "guaNote": "巽重在柔和而能深入。小处可以通达，也宜向有经验的人请益。",
+    "xiangNote": "两股风相随而至。好的指令需要反复说明，再在行动中落实。",
+    "heluoTag": "小吉",
+    "heluoText": "环境有波动时，可以换一种说法或做法。能清楚传达目的，比固执于原办法更有效。",
+    "summary": "换一种更容易被听懂的表达，并确认对方收到了什么。",
+    "yaoci": [
+      "进退，利武人之贞。",
+      "巽在床下，用史巫纷若，吉无咎。",
+      "频巽，吝。",
+      "悔亡，田获三品。",
+      "贞吉悔亡，无不利。无初有终，先庚三日，后庚三日，吉。",
+      "巽在床下，丧其资斧，贞凶。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10644966&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4198.html",
+    "heluoGradeUrl": "https://www.taijizhidian.com/zzsb/70716.html"
+  },
+  "58": {
+    "gua": "兑：亨。利贞。",
+    "tuan": "兑，说也。刚中而柔外，说以利贞，是以顺乎天，而应乎人。说以先民，民忘其劳；说以犯难，民忘其死；说之大，民劝矣哉！",
+    "xiang": "丽泽，兑；君子以朋友讲习。",
+    "guaNote": "兑是喜悦。坦诚交往可以通达，同时也需要守住原则。",
+    "xiangNote": "两个湖泽相连，彼此润泽。君子以朋友相聚讲习、交换见解。",
+    "heluoTag": "吉",
+    "heluoText": "愉快的氛围适合交流，但不必为了讨好而附和。有益的友谊容得下不同看法。",
+    "summary": "和一位朋友交换最近学到的东西，既分享也倾听。",
+    "yaoci": [
+      "和兑，吉。",
+      "孚兑，吉，悔亡。",
+      "来兑，凶。",
+      "商兑，未宁，介疾有喜。",
+      "孚于剥，有厉。",
+      "引兑。"
+    ],
+    "calendarTag": "吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=2404993&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4200.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "59": {
+    "gua": "涣：亨，王假有庙，利涉大川，利贞。",
+    "tuan": "涣，亨。刚来而不穷，柔得位乎外而上同。王假有庙，王乃在中也。利涉大川，乘木有功也。",
+    "xiang": "风行水上，涣；先王以享于帝立庙。",
+    "guaNote": "涣是分散，也有疏通之意。卦辞以宗庙凝聚人心，提醒人渡难仍需要共同的依归。",
+    "xiangNote": "风行水面，水纹向四方散开。先王借共同的祭祀，使离散的人重新有聚集之处。",
+    "heluoTag": "小吉",
+    "heluoText": "人心分散时，先疏解造成隔阂的问题，再寻找还能把大家联系起来的一件事。",
+    "summary": "找到一个大家仍关心的目标，围绕它重新开口。",
+    "yaoci": [
+      "用拯马壮，吉，悔亡。",
+      "涣奔其机，悔亡。",
+      "涣其躬，无悔。",
+      "涣其群，元吉。涣有丘，匪夷所思。",
+      "涣汗其大号，涣王居，无咎。",
+      "涣其血，去逖出，无咎。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10647580&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4212.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "60": {
+    "gua": "节：亨。苦节不可贞。",
+    "tuan": "节，亨，刚柔分，而刚得中。苦节不可贞，其道穷也。说以行险，当位以节，中正以通。天地节而四时成，节以制度，不伤财，不害民。",
+    "xiang": "泽上有水，节；君子以制数度，议德行。",
+    "guaNote": "节是尺度。适当的限度可以通行，过于严苛的约束则难以长期维持。",
+    "xiangNote": "泽上有水，容量有限。君子制定合宜的度量，也讨论遵守它们的理由。",
+    "heluoTag": "小凶",
+    "heluoText": "给时间或花费设上限有帮助，但要留一点弹性。一个无法坚持的标准，不如调整成能实行的规则。",
+    "summary": "为一项容易过量的事定个适度、可持续的界限。",
+    "yaoci": [
+      "不出户庭，无咎。",
+      "不出门庭，凶。",
+      "不节若，则嗟若，无咎。",
+      "安节，亨。",
+      "甘节，吉；往有尚。",
+      "苦节，贞凶，悔亡。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=2405027&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4244.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "61": {
+    "gua": "中孚：豚鱼吉，利涉大川，利贞。",
+    "tuan": "中孚，柔在内而刚得中。说而巽，孚，乃化邦也。豚鱼吉，信及豚鱼也。利涉大川，乘木舟虚也。中孚以利贞，乃应乎天也。",
+    "xiang": "泽上有风，中孚；君子以议狱缓死。",
+    "guaNote": "中孚是内心诚实可信。卦辞以豚、鱼为象，又言利涉大川，重在诚信可以相通。",
+    "xiangNote": "风在泽上，湖面随之回应。君子审议案件，涉及生死尤其不急于定论。",
+    "heluoTag": "小吉",
+    "heluoText": "被信任靠的是言行相符。承诺能做到多少就说多少，遇到变化主动交代。",
+    "summary": "兑现一件已答应的小事，比再作一个大保证更有用。",
+    "yaoci": [
+      "虞吉，有它不燕。",
+      "鸣鹤在阴，其子和之，我有好爵，吾与尔靡之。",
+      "得敌，或鼓或罢，或泣或歌。",
+      "月既望，马匹亡，无咎。",
+      "有孚挛如，无咎。",
+      "翰音登于天，贞凶。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10647425&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4255.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "62": {
+    "gua": "小过：亨。利贞。可小事，不可大事。飞鸟遗之音，不宜上宜下，大吉。",
+    "tuan": "小过，小者过而亨也。过以利贞，与时行也。柔得中，是以小事吉也。刚失位而不中，是以不可大事也。有飞鸟之象焉，有飞鸟遗之音，不宜上宜下，大吉；上逆而下顺也。",
+    "xiang": "山上有雷，小过；君子以行过乎恭，丧过乎哀，用过乎俭。",
+    "guaNote": "小过重在小处。可做小事，不宜图大；像听到飞鸟的声音，宜低一些、稳一些。",
+    "xiangNote": "雷响在山上。君子对待细事宁可多一分恭敬、节俭与体恤。",
+    "heluoTag": "凶",
+    "heluoText": "今天不必追求显眼的大成果。多核对一个容易忽略的细节，比贸然扩张更合时。",
+    "summary": "把手头的一件小事做周全，重大决定稍缓。",
+    "yaoci": [
+      "飞鸟以凶。",
+      "过其祖，遇其妣；不及其君，遇其臣；无咎。",
+      "弗过防之，从或戕之，凶。",
+      "无咎，弗过遇之。往厉必戒，勿用永贞。",
+      "密云不雨，自我西郊，公弋取彼在穴。",
+      "弗遇过之，飞鸟离之，凶，是谓灾眚。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10643238&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4256.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "63": {
+    "gua": "既济：亨小。利贞。初吉终乱。",
+    "tuan": "既济，亨，小者亨也。利贞，刚柔正而位当也。初吉，柔得中也。终止则乱，其道穷也。",
+    "xiang": "水在火上，既济；君子以思患而豫防之。",
+    "guaNote": "既济是已经渡过。开头顺利，结尾仍可能失序，完成之后尤其不能忽视维护。",
+    "xiangNote": "水在火上，两者相用也会相妨。君子预想可能出现的问题，提前防备。",
+    "heluoTag": "小吉",
+    "heluoText": "事情收尾后，别因“完成了”就无人过问。检查薄弱处，确认有人接手维护。",
+    "summary": "给一件刚做完的事做一次交接，并约好回看日期。",
+    "yaoci": [
+      "曳其轮，濡其尾，无咎。",
+      "妇丧其茀，勿逐，七日得。",
+      "高宗伐鬼方，三年克之，小人勿用。",
+      "𦈡有衣袽，终日戒。",
+      "东邻杀牛，不如西邻之禴祭，实受其福。",
+      "濡其首，厉。"
+    ],
+    "calendarTag": "小吉",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=2572417&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4257.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  },
+  "64": {
+    "gua": "未济：亨。小狐汔济，濡其尾，无攸利。",
+    "tuan": "未济，亨；柔得中也。小狐汔济，未出中也。濡其尾，无攸利；不续终也。虽不当位，刚柔应也。",
+    "xiang": "火在水上，未济；君子以慎辨物居方。",
+    "guaNote": "未济是还没渡完。小狐狸快到岸时沾湿尾巴，提醒人在最后几步尤其要谨慎。",
+    "xiangNote": "火在水上，两者各向不同。君子细辨事物的性质，把每一项安置在合适的位置。",
+    "heluoTag": "小凶",
+    "heluoText": "局面未定，并不意味着没有希望。把已经完成与尚未完成的部分分开，看清离岸还有多远。",
+    "summary": "确认距离完成还差哪一步，把注意力给这一步。",
+    "yaoci": [
+      "濡其尾，吝。",
+      "曳其轮，贞吉。",
+      "未济，征凶，利涉大川。",
+      "贞吉，悔亡，震用伐鬼方，三年有赏于大国。",
+      "贞吉，无悔，君子之光，有孚，吉。",
+      "有孚于饮酒，无咎，濡其首，有孚失是。"
+    ],
+    "calendarTag": "凶",
+    "heluoSource": "邵雍解 · 编辑转述",
+    "sourceUrl": "https://zh.wikisource.org/w/index.php?oldid=10647450&variant=zh-hans",
+    "heluoUrl": "https://www.zhouyi.cc/zhouyi/yijing64/4263.html",
+    "heluoGradeUrl": "https://www.renrendoc.com/paper/127629280.html"
+  }
+};</script>
+  <script>
+  (() => {
+    'use strict';
+    const E=globalThis.YI_ENGINE, R=globalThis.YI_READINGS, view=document.querySelector('#view');
+    if(!E||!R){view.textContent='卦象或正文未载入，请使用完整的离线文件。';return;}
+    const icon=id=>`<svg class="ico" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+    const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const CN='零一二三四五六七八九', cn=n=>n<10?CN[n]:(n<20?'':CN[Math.floor(n/10)])+'十'+(n%10?CN[n%10]:'');
+    const pos=['初爻','二爻','三爻','四爻','五爻','上爻'], weekdays=['日','一','二','三','四','五','六'];
+    const lineName=(bits,i)=>i===0?'初'+(bits[i]==='1'?'九':'六'):i===5?'上'+(bits[i]==='1'?'九':'六'):(bits[i]==='1'?'九':'六')+CN[i+1];
+    const pol=b=>b==='1'?'阳':'阴', pad=n=>String(n).padStart(2,'0');
+    const dayKey=(date=new Date())=>`${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}`;
+    const atNoon=(y,m,d=1)=>new Date(y,m,d,12);
+    function keyDate(key){const [y,m,d]=key.split('-').map(Number);return atNoon(y,m-1,d);}
+    const dayLabel=d=>`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 · 星期${weekdays[d.getDay()]}`;
+    const grades=['吉','小吉','平','凶'];
+    const dataPrefix='yiri-yigua:v1:day:', cache=new Map(), drafts=new Map(), timers=new Map();
+    let canPersist=true;
+    const newEntry=()=>({hexagramId:null,bookGrade:'',personalGrade:'',note:'',drawnAt:'',updatedAt:''});
+    function storageNotice(){const el=document.querySelector('#storage-note');el.hidden=canPersist;el.textContent=canPersist?'':'当前浏览器未允许本地保存；本次仍可使用，关闭页面后记录可能丢失。';}
+    function normalize(x){
+      if(!x||typeof x!=='object')return null;
+      return {hexagramId:Number.isInteger(x.hexagramId)&&x.hexagramId>=1&&x.hexagramId<=64?x.hexagramId:null,bookGrade:typeof x.bookGrade==='string'?x.bookGrade.slice(0,14):'',personalGrade:grades.includes(x.personalGrade)?x.personalGrade:'',note:typeof x.note==='string'?x.note.slice(0,2000):'',drawnAt:typeof x.drawnAt==='string'?x.drawnAt:'',updatedAt:typeof x.updatedAt==='string'?x.updatedAt:''};
+    }
+    function load(key){
+      if(canPersist){
+        let raw;try{raw=localStorage.getItem(dataPrefix+key);}catch(_){canPersist=false;storageNotice();}
+        if(canPersist){if(raw==null)cache.delete(key);else{try{const rec=normalize(JSON.parse(raw));if(rec)cache.set(key,rec);else cache.delete(key);}catch(_){cache.delete(key);}}}
+      }
+      return cache.get(key)||null;
+    }
+    function store(key,rec){
+      if(rec)cache.set(key,rec);else cache.delete(key);
+      if(canPersist)try{if(rec)localStorage.setItem(dataPrefix+key,JSON.stringify(rec));else localStorage.removeItem(dataPrefix+key);}catch(_){canPersist=false;storageNotice();}
+    }
+    const gradeClass=g=>!g?'':g.includes('凶')?'tag-bad':g.includes('小吉')?'tag-small':g.includes('吉')?'tag-good':'';
+    const tag=(g,extra='')=>g?`<span class="tag ${gradeClass(g)} ${extra}">${esc(g)}</span>`:'';
+    const bookTag=id=>(R[id]&&(R[id].calendarTag||R[id].heluoTag))||'';
+    let momentDay=dayKey(),tab='today',trail=[],method='gua',yaoOpen=false,query='',calDay=momentDay,calMonth=keyDate(momentDay),drawBusy=false;
+    function base(){const d=dayKey(),r=load(d);return{id:r&&r.hexagramId||13,kind:r&&r.hexagramId?'daily':'sample',day:d};}
+    const active=()=>trail[trail.length-1];
+    function announce(t){document.querySelector('#announcer').textContent=t;}
+    function focusTop(){document.querySelector('#main').focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'});}
+    function setNav(){const root=trail[0],current=tab==='today'&&root&&root.kind==='catalog'?'library':tab==='today'&&root&&root.kind==='record'?'calendar':tab;document.querySelectorAll('.nav-btn').forEach(b=>{if(b.dataset.tab===current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
+    const gradeSource=r=>typeof r.calendarSource==='string'&&r.calendarSource?r.calendarSource:'日签采用编辑三档，供日常反思，与个人自评分开。';
+    const relInfo={
+      hu:{name:'互卦',brief:'从内爻看事态的发展。',how:'取原卦第二、三、四爻作下卦，第三、四、五爻作上卦。'},
+      zong:{name:'综卦',brief:'倒转卦象，换个立场看。',how:'把六爻的排列上下倒置：初爻与上爻、二爻与五爻、三爻与四爻对调。'},
+      cuo:{name:'错卦',brief:'阴阳对照，看看另一面。',how:'保持六个爻位不动，逐爻把阴换成阳、阳换成阴。'}
+    };
+    const methods=[['gua','卦辞'],['tuan','彖曰'],['xiang','象曰'],['heluo','河洛理数']];
+    function lineButtons(h){return [5,4,3,2,1,0].map(i=>`<button type="button" class="line-btn" data-act="flip" data-i="${i}" aria-label="翻转${pos[i]}（${lineName(h.bits,i)}，${pol(h.bits[i])}爻）"><span class="line-name">${lineName(h.bits,i)}</span><span aria-hidden="true" class="ink-line ${h.bits[i]==='0'?'yin':''}"></span><span aria-hidden="true" class="line-polarity">${pol(h.bits[i])}</span></button>`).join('');}
+    function mini(h){return `<span class="mini" aria-hidden="true">${Array.from(h.bits).reverse().map(b=>`<i class="ink-line ${b==='0'?'yin':''}"></i>`).join('')}</span>`;}
+    function exampleLabel(a){return a.kind==='sample'?'同人示例':a.kind==='daily'?'今日本卦':a.kind==='catalog'?'卦库查阅':a.kind==='record'?'手记本卦':a.kind==='flip'?'翻爻所得':relInfo[a.kind].name+'查阅';}
+    const contours=`<svg class="contours" viewBox="0 0 530 240" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 190Q63 181 93 152t74-24q40 8 78-23t86-20q64 11 110-36t111-6M-20 199q84-9 115-37t74-25q40 8 78-22t86-20q63 10 110-36t109-5M-20 209q85-10 117-37t74-25q40 8 78-22t86-20q63 10 110-36t107-3M-20 218q86-10 119-36t74-25q40 8 78-22t86-20q63 10 110-36t105-2M-20 228q87-11 121-36t74-25q40 8 78-22t86-20q63 10 110-36t103-1M-20 238q88-11 123-36t74-25q40 8 78-22t86-20q63 10 110-36t101 0"/></svg>`;
+    function methodBody(h){
+      const r=R[h.id]||{},m=method;
+      if(m==='heluo'){
+        const sample=h.id===13,source=r.heluoSource||(sample?'需求示例':'卦评待核');
+        const title=sample?'同人示例 · 河洛理数':source;
+        return `<div class="label">${esc(title)} ${tag(r.heluoTag)}</div><p class="${sample?'quote':'read-note'}">${esc(r.heluoText||'此卦的河洛资料尚待校核。')}</p>`;
+      }
+      const labels={gua:'卦辞 · 原文',tuan:'彖传 · 原文',xiang:'大象传 · 原文'},note=m==='gua'?r.guaNote:m==='xiang'?r.xiangNote:r.tuanNote;
+      return `<div class="label">${labels[m]}</div><p class="quote">${esc(r[m]||'此处暂缺。')}</p>${note?`<div class="translation"><span class="label">白话</span>${esc(note)}</div>`:''}`;
+    }
+    function external(url,label){try{const u=new URL(url);if(u.protocol==='https:'||u.protocol==='http:')return `<a href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;}catch(_){}return esc(label);}
+    function sources(h){
+      const r=R[h.id]||{},classic=external(r.sourceUrl||'https://zh.wikisource.org/wiki/周易','《周易》本卦原文'),secondary=external(r.heluoUrl,'分卦资料'),license=external('https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans','CC BY-SA 4.0');
+      return `<details class="sources"><summary>内容出处与分级</summary><p><b>经传原文：</b>${classic}由中文维基文库贡献者录校，本页据简体本整理。数字转录、标点及相应整理按 ${license} 分享。</p><p><b>解读：</b>${h.id===13?'同人的白话与河洛说明采用需求给定的范例；交互参考'+external('https://nayi.net/hans/daily-hexagram','每日一卦参考页')+'。':'第四栏据'+secondary+'作现代转述。'}${r.heluoGradeUrl?'可查'+external(r.heluoGradeUrl,'卦评资料')+'。':''}白话总结由本项目编写。</p><p><b>日签：</b>吉、小吉、凶为本项目的日历分档；个人自评由记录者自行填写。</p></details>`;
+    }
+    function readings(h){return `<section class="panel" aria-labelledby="read-title"><div class="section-title"><h2 class="section-name" id="read-title">${icon('book')}四种解读</h2></div><div class="methods" role="tablist" aria-label="解卦方法">${methods.map(([id,name])=>`<button type="button" id="method-${id}" class="method" role="tab" aria-selected="${id===method}" tabindex="${id===method?0:-1}" aria-controls="method-panel" data-act="method" data-id="${id}">${name}</button>`).join('')}</div><div class="method-body" id="method-panel" role="tabpanel" aria-labelledby="method-${method}" tabindex="0">${methodBody(h)}</div>${sources(h)}</section>`;}
+    function stripPrefix(t,label){const raw=String(t||'').trim(),rest=raw.slice(label.length);return raw.startsWith(label)&&/^[：:、，,。\s]/.test(rest)?rest.replace(/^[：:、，,。\s]+/,''):raw;}
+    function yaoci(h){
+      const r=R[h.id]||{},arr=Array.isArray(r.yaoci)?r.yaoci:[],extra=h.id===1?'用九':h.id===2?'用六':'';
+      const ex=typeof r.yong==='string'?r.yong:'';
+      return `<details class="panel yao-panel" id="yao-block" ${yaoOpen?'open':''}><summary><span class="section-name">${icon('lines')}六爻爻辞</span><span class="yao-toggle">初爻至上爻 ${icon('down')}</span></summary><ol class="yao-list">${[0,1,2,3,4,5].map(i=>{const name=lineName(h.bits,i);return `<li><b>${name}</b><span>${esc(stripPrefix(arr[i],name)||'此爻原文待补。')}</span></li>`;}).join('')}</ol>${extra&&ex?`<div class="extra-line"><b>${extra}</b><span>${esc(stripPrefix(ex,extra))}</span></div>`:''}</details>`;
+    }
+    function relationCards(h){
+      const links=E.related(h.id);
+      return `<section class="panel" aria-labelledby="relations-title"><div class="section-title"><h2 class="section-name" id="relations-title">${icon('branch')}关联卦</h2></div><div class="relations">${Object.keys(relInfo).map(k=>`<button type="button" class="relation" data-act="rel" data-key="${k}" aria-label="查看${relInfo[k].name}：${esc(links[k].title)}"><span><span class="rel-kind">${relInfo[k].name}</span><span class="rel-help">${relInfo[k].brief}</span></span><span class="rel-to">${esc(links[k].name)}${icon('right')}</span></button>`).join('')}</div></section>`;
+    }
+    function backPath(a,h){
+      if(trail.length===1&&a.kind!=='catalog'&&a.kind!=='record')return '';
+      let title='',desc='',back='';
+      if(trail.length>1){
+        const prev=E.get(trail[trail.length-2].id);
+        title=`${prev.title} → ${a.kind==='flip'?'翻'+pos[a.index]:relInfo[a.kind].name} → ${h.title}`;
+        desc=a.kind==='flip'?`只把${pos[a.index]}由${pol(prev.bits[a.index])}变${pol(h.bits[a.index])}，其余五爻保持原样。`:relInfo[a.kind].how+(h.id===prev.id?'此卦变换后卦象相同。':`所得为上${h.upper}、下${h.lower}。`);
+        back='返回'+prev.name;
+      }else if(a.kind==='catalog'){title='来自六十四卦';desc='自由查阅，不计入日历。';back='返回卦库';}
+      else{title=a.day+' 的本卦';desc='查阅历史卦象和解读。';back='返回日历';}
+      return `<div class="source-path"><div><strong>${esc(title)}</strong><p>${esc(desc)}</p></div><button class="link-btn" type="button" data-act="back">${icon('back')}${esc(back)}</button></div>`;
+    }
+    function renderToday(){
+      const a=active(),h=E.get(a.id),r=R[h.id]||{},root=trail[0],normal=trail.length===1&&(root.kind==='sample'||root.kind==='daily');
+      const title=normal?'今日一卦':'卦象详解';
+      const dateText=root.kind==='record'&&root.day?'记录日 · '+dayLabel(keyDate(root.day)):(root.kind==='catalog'?'查阅日 · ':'')+dayLabel(new Date());
+      const lead=normal?(a.kind==='sample'?'下方是同人示例。每日可起一卦，存入日历。':'今天的本卦已存入日历，随时可以回来续写。'):'读此卦的原文、六爻与关联卦。';
+      const saved=['daily','record'].includes(a.kind)&&a.day?load(a.day):null,shownGrade=saved&&saved.hexagramId===h.id?(saved.bookGrade||bookTag(h.id)):'';
+      const action=normal?(a.kind==='sample'?`<button type="button" class="btn primary" data-act="draw">${icon('draw')}起今日卦</button>`:`<button type="button" class="btn primary" data-act="journal-today">${icon('pen')}写今日手记</button>`):`<button type="button" class="btn" data-tab="today">${icon('today')}回到今日</button>`;
+      view.innerHTML=`<div class="lead"><div><p class="date-line">${icon('cal')}${esc(dateText)}</p><h1>${title}</h1><p class="lead-note">${lead}</p></div><div class="lead-actions">${action}</div></div>${backPath(a,h)}
+      <article class="hero" aria-label="当前卦象">${contours}<div class="hero-intro"><div class="hero-meta"><span class="hero-state">${esc(exampleLabel(a))}</span><span>第${cn(h.id)}卦</span>${shownGrade?tag('日签 · '+shownGrade):''}</div><h2 id="current-name">${esc(h.title)}</h2><p class="trigrams">上卦 · ${esc(h.upper)}<span class="dot">/</span>下卦 · ${esc(h.lower)}</p><button type="button" class="hero-yao" data-act="read-yao" aria-controls="yao-block">读六爻爻辞 ${icon('down')}</button></div>
+      <figure class="figure"><figcaption class="fig-cap"><strong>卦画</strong><span class="fig-help">点爻翻转</span></figcaption><div class="line-list">${lineButtons(h)}</div></figure>
+      <div class="hero-summary"><h3 class="summary-title">${icon('read')}白话总结</h3><p class="summary-text">${esc(r.summary||r.guaNote||'此卦的白话总结待补。')}</p></div></article>
+      <div class="below"><div class="column">${readings(h)}${yaoci(h)}</div>${relationCards(h)}</div>`;
+    }
+    function resultGrid(){
+      const found=E.search(query),grid=document.querySelector('#lib-grid');
+      if(!grid)return;
+      document.querySelector('#lib-count').textContent=`${found.length} / 64 卦`;
+      grid.innerHTML=found.length?found.map(h=>`<button type="button" class="lib-item" data-act="open-lib" data-id="${h.id}" aria-label="查阅第${cn(h.id)}卦${esc(h.title)}">${mini(h)}<span><span class="lib-meta">第 ${pad(h.id)} 卦</span><span class="lib-name">${esc(h.title)}</span></span></button>`).join(''):`<p class="empty">没有找到“${esc(query)}”。可以试试卦名、全称或卦序。</p>`;
+    }
+    function renderLibrary(){
+      view.innerHTML=`<div class="lead"><div><p class="eyebrow">易经卦库</p><h1>六十四卦</h1><p class="lead-note">按卦名查找，或依文王卦序浏览。</p></div></div><div class="toolbar"><label class="search" for="lookup">${icon('search')}<span class="sr">按卦名或序号查找</span><input id="lookup" type="search" placeholder="搜索卦名、全称或卦序，如「同人」" maxlength="50" autocomplete="off" value="${esc(query)}"></label><span id="lib-count" class="quiet" aria-live="polite"></span></div><div id="lib-grid" class="lib-grid" aria-label="查询结果"></div>`;
+      resultGrid();
+    }
+    const hasJournal=r=>!!(r&&(r.note||r.personalGrade));
+    function calendarDays(){
+      const y=calMonth.getFullYear(),m=calMonth.getMonth(),first=atNoon(y,m),offset=(first.getDay()+6)%7,n=atNoon(y,m+1,0).getDate(),today=dayKey();
+      let s=['一','二','三','四','五','六','日'].map(w=>`<span class="weekday" aria-label="星期${w}">${w}</span>`).join('')+'<span class="blank-day" aria-hidden="true"></span>'.repeat(offset);
+      for(let i=1;i<=n;i++){
+        const day=dayKey(atNoon(y,m,i)),r=load(day),h=r&&r.hexagramId?E.get(r.hexagramId):null,marked=hasJournal(r),g=h?(r.bookGrade||bookTag(h.id)):'',selected=day===calDay;
+        const label=day+(h?'，'+h.title+'，日签'+(g||'未评'):'')+(marked?'，有手记':'')+(day===today?'，今天':'');
+        s+=`<button type="button" class="day ${selected?'selected':''} ${day===today?'today':''} ${day>today?'future':''}" data-act="cal-day" data-day="${day}" aria-label="${esc(label)}" aria-pressed="${selected}"><span class="day-n">${i}${marked?'<i class="day-daynote" aria-hidden="true"></i>':''}</span>${g?tag(g,'day-tag'):h?'<span class="tag day-tag">已起卦</span>':'<span class="day-placeholder" aria-hidden="true">无</span>'}</button>`;
+      }
+      return s;
+    }
+    function journalPanel(){
+      const key=calDay,d=keyDate(key),now=dayKey(),r=load(key)||newEntry(),ed=drafts.get(key)||r,h=r.hexagramId?E.get(r.hexagramId):null,g=h?(r.bookGrade||bookTag(h.id)):'',future=key>now;
+      const record=h?`<div class="record-box"><div class="label">当日本卦 ${g?tag('日签 · '+g):''}</div><div class="record-top"><strong class="record-name">${esc(h.title)}</strong><button type="button" class="link-btn" data-act="open-record" data-id="${h.id}">查阅本卦 ${icon('right')}</button></div><p>${esc(gradeSource(R[h.id]||{}))}</p></div>`:
+        `<div class="record-box"><div class="record-top"><strong style="font-size:15px">${future?'这一天还没到':key===now?'今天还没有起卦':'当天没有起卦记录'}</strong>${key===now?'<button type="button" class="link-btn" data-act="draw-from-cal">起今日卦 '+icon('right')+'</button>':''}</div><p>${future?'到这一天时再来记下亲身感受。':key===now?'可以先写感受，也可以为今天起一卦。':'可以补写手记，过去的日期不补抽。'}</p></div>`;
+      const editor=future?'':`<form id="journal-form"><fieldset><legend>这一天的自评 <span class="quiet">（可选）</span></legend><div class="grades">${['','吉','小吉','平','凶'].map(g=>`<label class="grade-option"><input class="grade-input" type="radio" name="personalGrade" value="${g}" ${ed.personalGrade===g?'checked':''}>${g||'未评'}</label>`).join('')}</div></fieldset><label class="note-label" for="note">我的切身感受</label><textarea id="note" name="note" maxlength="2000" rows="4" placeholder="今天发生了什么？哪一句卦辞与你的经历相应？">${esc(ed.note)}</textarea><div class="save-row"><span class="save-state" id="save-state" role="status">${drafts.has(key)?'正在保存…':hasJournal(r)?'手记已保存':'输入后会自动保存'}</span><button type="submit" class="btn primary small">${icon('pen')}保存手记</button></div></form>`;
+      return `<section class="panel" aria-labelledby="journal-title"><div class="journal-head"><div><p class="eyebrow">${key===now?'今日手记':'每日手记'}</p><h2 class="journal-title" id="journal-title">${d.getMonth()+1}月${d.getDate()}日 · 周${weekdays[d.getDay()]}</h2></div>${icon('note')}</div>${record}${editor}</section>`;
+    }
+    function renderCalendar(){
+      view.innerHTML=`<div class="lead"><div><p class="eyebrow">易经手记</p><h1>日历手记</h1><p class="lead-note">对照每日卦象，记下亲身经历和心情。</p></div></div><div class="cal-layout"><section class="panel" aria-label="月历"><div class="cal-toolbar"><h2 class="month-title">${calMonth.getFullYear()}年${calMonth.getMonth()+1}月</h2><div class="month-controls"><button type="button" class="square" aria-label="上个月" data-act="month" data-step="-1">${icon('left')}</button><button type="button" class="btn small" data-act="cal-today">今天</button><button type="button" class="square" aria-label="下个月" data-act="month" data-step="1">${icon('right')}</button></div></div><div id="month-grid" class="calendar-grid">${calendarDays()}</div><div class="cal-foot"><p class="quiet">月格上的吉、小吉、凶是当日日签；<span class="legend-dot" aria-hidden="true"></span> 表示写过手记或自评。</p></div></section><div id="journal-wrap">${journalPanel()}</div></div>`;
+    }
+    function changeMethod(id,focus){
+      if(!methods.some(m=>m[0]===id))return;method=id;
+      view.querySelectorAll('.method').forEach(b=>{const is=b.dataset.id===id;b.setAttribute('aria-selected',String(is));b.tabIndex=is?0:-1;if(is&&focus)b.focus();});
+      const panel=document.querySelector('#method-panel');panel.setAttribute('aria-labelledby','method-'+id);panel.innerHTML=methodBody(E.get(active().id));
+    }
+    function render(){setNav();if(tab==='today')renderToday();else if(tab==='library')renderLibrary();else renderCalendar();}
+    function saveJournal(key,explicit=false){
+      clearTimeout(timers.get(key));timers.delete(key);
+      let edit=drafts.get(key);
+      if(!edit&&explicit&&tab==='calendar'&&key===calDay&&document.querySelector('#journal-form'))edit=readEditor();
+      if(!edit)return;
+      const rec=load(key)||newEntry();rec.note=edit.note;rec.personalGrade=edit.personalGrade;rec.updatedAt=new Date().toISOString();
+      store(key,rec.hexagramId||hasJournal(rec)?rec:null);drafts.delete(key);
+      if(tab==='calendar'){
+        const grid=document.querySelector('#month-grid');
+        if(grid)grid.innerHTML=calendarDays();
+        if(key===calDay){const state=document.querySelector('#save-state');if(state)state.textContent=canPersist?'已保存在本机':'暂存在本次页面';}
+      }
+      if(explicit)announce(canPersist?'手记已保存。':'手记暂存于本次页面。');
+    }
+    function readEditor(){const frm=document.querySelector('#journal-form');return{note:frm.elements.note.value.slice(0,2000),personalGrade:frm.elements.personalGrade.value||''};}
+    function stageEdit(){
+      const key=calDay;if(key>dayKey()||!document.querySelector('#journal-form'))return;
+      drafts.set(key,readEditor());const state=document.querySelector('#save-state');if(state)state.textContent='正在保存…';
+      clearTimeout(timers.get(key));timers.set(key,setTimeout(()=>saveJournal(key),550));
+    }
+    function flushDrafts(){for(const k of [...drafts.keys()])saveJournal(k);}
+    function selectDay(key,resetMonth=true){
+      flushDrafts();calDay=key;if(resetMonth)calMonth=keyDate(key);
+      if(tab==='calendar')renderCalendar();
+    }
+    function navigate(next,focus=true){
+      flushDrafts();tab=next;
+      if(next==='today'){trail=[base()];method='gua';yaoOpen=false;}
+      render();if(focus)focusTop();
+    }
+    function randomId(){
+      const arr=new Uint8Array(1);
+      if(globalThis.crypto&&typeof crypto.getRandomValues==='function'){crypto.getRandomValues(arr);return 1+(arr[0]%64);}
+      return 1+Math.floor(Math.random()*64);
+    }
+    async function drawToday(){
+      if(drawBusy)return;drawBusy=true;flushDrafts();let chosenDay=dayKey();
+      const commit=()=>{chosenDay=dayKey();const rec=load(chosenDay)||newEntry();if(!rec.hexagramId){const ts=new Date().toISOString();rec.hexagramId=randomId();rec.bookGrade=bookTag(rec.hexagramId);rec.drawnAt=ts;rec.updatedAt=ts;store(chosenDay,rec);}return rec.hexagramId;};
+      try{
+        let id;
+        if(navigator.locks&&typeof navigator.locks.request==='function'){
+          try{id=await navigator.locks.request(dataPrefix+chosenDay,commit);}catch(_){id=commit();}
+        }else id=commit();
+        momentDay=chosenDay;tab='today';trail=[{id,kind:'daily',day:chosenDay}];method='gua';yaoOpen=false;render();focusTop();announce('今日本卦：'+E.get(id).title+'。');
+      }finally{drawBusy=false;}
+    }
+    function pushDerived(id,kind,index){
+      trail.push({id,kind,index});
+      renderToday();const h=E.get(id);announce(exampleLabel(active())+'：'+h.title+'。');
+      if(kind==='flip'){const b=view.querySelector('.line-btn[data-i="'+index+'"]');if(b)b.focus({preventScroll:true});}else focusTop();
+    }
+    function openReference(id,kind){
+      if(!Number.isInteger(id)||id<1||id>64)return;flushDrafts();tab='today';trail=[{id,kind,day:kind==='record'?calDay:undefined}];method='gua';yaoOpen=false;render();focusTop();
+    }
+    function dateRollover(){
+      const next=dayKey();if(next===momentDay)return;
+      flushDrafts();const prior=momentDay;momentDay=next;
+      if(calDay===prior){calDay=next;calMonth=keyDate(next);}
+      if(trail.length===1&&['sample','daily'].includes(active().kind)){trail=[base()];yaoOpen=false;}
+      else if(trail.length&&['sample','daily'].includes(trail[0].kind)){trail[0].kind=trail[0].kind==='daily'?'record':'catalog';}
+      render();
+    }
+    function midnightTimer(){
+      const now=new Date(),tomorrow=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);setTimeout(()=>{dateRollover();midnightTimer();},Math.max(100,tomorrow-now+90));
+    }
+    document.addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.tab){dateRollover();navigate(b.dataset.tab);return;}
+      const op=b.dataset.act;if(!op)return;
+      const h=tab==='today'?E.get(active().id):null;
+      if(op==='method'){changeMethod(b.dataset.id,false);return;}
+      if(op==='read-yao'){const det=document.querySelector('#yao-block');det.open=true;yaoOpen=true;det.querySelector('summary').focus({preventScroll:true});det.scrollIntoView({block:'start'});announce('已展开'+h.name+'的六爻爻辞。');return;}
+      if(op==='flip'){const i=Number(b.dataset.i);pushDerived(E.flip(h.id,i).id,'flip',i);return;}
+      if(op==='rel'){const k=b.dataset.key;pushDerived(E.related(h.id)[k].id,k);return;}
+      if(op==='draw'||op==='draw-from-cal'){void drawToday();return;}
+      if(op==='journal-today'){selectDay(dayKey());navigate('calendar');return;}
+      if(op==='back'){
+        if(trail.length>1){trail.pop();renderToday();focusTop();}else if(active().kind==='catalog'){navigate('library');}else if(active().kind==='record'){selectDay(active().day);navigate('calendar');}return;
+      }
+      if(op==='open-lib'){openReference(Number(b.dataset.id),'catalog');return;}
+      if(op==='open-record'){openReference(Number(b.dataset.id),'record');return;}
+      if(op==='month'){
+        const dest=atNoon(calMonth.getFullYear(),calMonth.getMonth()+Number(b.dataset.step));
+        const last=atNoon(dest.getFullYear(),dest.getMonth()+1,0).getDate();
+        selectDay(dayKey(atNoon(dest.getFullYear(),dest.getMonth(),Math.min(keyDate(calDay).getDate(),last))));
+        const moved=document.querySelector('[data-act="month"][data-step="'+b.dataset.step+'"]');if(moved)moved.focus({preventScroll:true});return;
+      }
+      if(op==='cal-today'){selectDay(dayKey());const t=document.querySelector('[data-act="cal-today"]');if(t)t.focus({preventScroll:true});return;}
+      if(op==='cal-day'){selectDay(b.dataset.day,false);const cell=document.querySelector('[data-day="'+b.dataset.day+'"]');if(cell)cell.focus({preventScroll:true});}
+    });
+    document.addEventListener('keydown',e=>{
+      const b=e.target.closest('[role="tab"]');if(!b)return;const keys=['ArrowLeft','ArrowRight','Home','End'];if(!keys.includes(e.key))return;e.preventDefault();
+      const idx=methods.findIndex(m=>m[0]===b.dataset.id),n=methods.length,j=e.key==='Home'?0:e.key==='End'?n-1:(idx+(e.key==='ArrowRight'?1:-1)+n)%n;
+      changeMethod(methods[j][0],true);
+    });
+    document.addEventListener('input',e=>{if(e.target.id==='lookup'){query=e.target.value;resultGrid();}else if(e.target.id==='note')stageEdit();});
+    document.addEventListener('change',e=>{if(e.target.name==='personalGrade')stageEdit();});
+    document.addEventListener('submit',e=>{if(e.target.id==='journal-form'){e.preventDefault();saveJournal(calDay,true);}});
+    document.addEventListener('toggle',e=>{if(e.target.id==='yao-block'&&e.target.isConnected)yaoOpen=e.target.open;},true);
+    window.addEventListener('pagehide',flushDrafts);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)flushDrafts();else dateRollover();});
+    window.addEventListener('focus',dateRollover);
+    window.addEventListener('storage',e=>{
+      if(e.key&&!e.key.startsWith(dataPrefix))return;
+      if(tab==='today'&&trail.length===1&&['sample','daily'].includes(active().kind)){trail=[base()];renderToday();}
+      else if(tab==='calendar'){
+        const grid=document.querySelector('#month-grid');if(grid)grid.innerHTML=calendarDays();
+        if((!e.key||e.key===dataPrefix+calDay)&&!drafts.has(calDay)&&!document.activeElement.closest('#journal-form'))document.querySelector('#journal-wrap').innerHTML=journalPanel();
+      }
+    });
+    trail=[base()];render();midnightTimer();
+  })();
+  </script>
+</body>
+</html>
