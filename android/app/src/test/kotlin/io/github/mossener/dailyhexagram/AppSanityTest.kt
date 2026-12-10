@@ -1,12 +1,13 @@
 package io.github.mossener.dailyhexagram
 
-import io.github.mossener.dailyhexagram.core.YiCorePlaceholder
+import io.github.mossener.dailyhexagram.core.HexagramEngine
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class AppSanityTest {
     @Test
-    fun coreEngineVersionIsAvailable() {
-        assertEquals("v1-2026-12-10", YiCorePlaceholder.ENGINE_VERSION)
+    fun coreEngineProvidesSixtyFourHexagrams() {
+        assertEquals(64, HexagramEngine.list.size)
+        assertEquals("天火同人", HexagramEngine.get(13)?.title)
     }
 }
