@@ -4,6 +4,8 @@ node_modules/
 .idea/
 *.iml
 android/.gradle/
+android/.kotlin/
 android/local.properties
 android/build/
 android/*/build/
+.worktrees/
