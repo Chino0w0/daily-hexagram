@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,18 +30,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -55,6 +61,7 @@ import io.github.mossener.dailyhexagram.ui.components.chineseOrdinal
 import io.github.mossener.dailyhexagram.ui.theme.TabularNumeralStyle
 import io.github.mossener.dailyhexagram.ui.theme.XuanPaperPalette
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LibraryScreen(
     query: String,
@@ -66,6 +73,16 @@ fun LibraryScreen(
     gridState: LazyGridState = rememberLazyGridState(),
 ) {
     var searchFocused by remember { mutableStateOf(false) }
+    var lastScrollQuery by rememberSaveable { mutableStateOf(query) }
+    val largeFont = LocalDensity.current.fontScale >= 1.4f
+    val columnCount = if (largeFont) 1 else 2
+
+    LaunchedEffect(query) {
+        if (query != lastScrollQuery) {
+            lastScrollQuery = query
+            gridState.scrollToItem(0)
+        }
+    }
 
     Column(
         modifier = modifier
@@ -85,6 +102,7 @@ fun LibraryScreen(
                 text = "六十四卦",
                 color = XuanPaperPalette.Ink,
                 style = MaterialTheme.typography.displaySmall,
+                modifier = Modifier.semantics { heading() },
             )
             Text(
                 text = "按卦名查找，或依文王卦序浏览。",
@@ -93,18 +111,11 @@ fun LibraryScreen(
             )
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        val searchBox: @Composable (Modifier) -> Unit = { boxModifier ->
             val searchShape = RoundedCornerShape(6.dp)
             Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 44.dp)
+                modifier = boxModifier
+                    .heightIn(min = 48.dp)
                     .clip(searchShape)
                     .background(XuanPaperPalette.Surface)
                     .border(
@@ -131,7 +142,7 @@ fun LibraryScreen(
                             text = "搜索卦名、全称或卦序，如「同人」",
                             color = XuanPaperPalette.Muted,
                             fontSize = 14.sp,
-                            maxLines = 1,
+                            maxLines = if (largeFont) 2 else 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -148,6 +159,7 @@ fun LibraryScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .onFocusChanged { searchFocused = it.isFocused }
+                            .semantics { contentDescription = "搜索卦名、全称或卦序" }
                             .testTag("library_search_input"),
                     )
                 }
@@ -155,7 +167,7 @@ fun LibraryScreen(
                     IconButton(
                         onClick = onClearQuery,
                         modifier = Modifier
-                            .size(32.dp)
+                            .size(48.dp)
                             .testTag("library_search_clear"),
                     ) {
                         Icon(
@@ -167,18 +179,44 @@ fun LibraryScreen(
                     }
                 }
             }
+        }
 
-            Text(
-                text = "${results.size} / 64 卦",
-                color = XuanPaperPalette.Muted,
-                style = TabularNumeralStyle.copy(fontSize = 12.sp),
-                maxLines = 1,
-                modifier = Modifier.testTag("library_count"),
-            )
+        if (largeFont) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                searchBox(Modifier.fillMaxWidth())
+                Text(
+                    text = "${results.size} / 64 卦",
+                    color = XuanPaperPalette.Muted,
+                    style = TabularNumeralStyle.copy(fontSize = 12.sp),
+                    modifier = Modifier.testTag("library_count"),
+                )
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                searchBox(Modifier.weight(1f))
+                Text(
+                    text = "${results.size} / 64 卦",
+                    color = XuanPaperPalette.Muted,
+                    style = TabularNumeralStyle.copy(fontSize = 12.sp),
+                    maxLines = 1,
+                    modifier = Modifier.testTag("library_count"),
+                )
+            }
         }
 
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+            columns = GridCells.Fixed(columnCount),
             state = gridState,
             modifier = Modifier
                 .fillMaxSize()
@@ -188,7 +226,7 @@ fun LibraryScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (results.isEmpty()) {
-                item(span = { GridItemSpan(2) }) {
+                item(span = { GridItemSpan(columnCount) }) {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -260,7 +298,7 @@ private fun LibraryHexagramCard(
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 16.sp,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

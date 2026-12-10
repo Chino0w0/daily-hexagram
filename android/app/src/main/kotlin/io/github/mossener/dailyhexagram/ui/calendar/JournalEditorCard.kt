@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -29,7 +30,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -75,7 +80,9 @@ fun DayRecordAndJournalPanel(
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Bold,
                 fontSize = 22.sp,
-                modifier = Modifier.padding(top = 2.dp, bottom = 12.dp),
+                modifier = Modifier
+                    .padding(top = 2.dp, bottom = 12.dp)
+                    .semantics { heading() },
             )
 
             DayRecordSummaryCard(
@@ -105,6 +112,7 @@ fun DayRecordAndJournalPanel(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DayRecordSummaryCard(
     selectedDate: LocalDate,
@@ -144,10 +152,11 @@ fun DayRecordSummaryCard(
                 }
             }
             Spacer(modifier = Modifier.height(4.dp))
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = hexagram.title,
@@ -158,7 +167,8 @@ fun DayRecordSummaryCard(
                 )
                 TextButton(
                     onClick = { onOpenHexagramDetail(hexagram.id, selectedDate) },
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                    modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Text(
                         text = "查阅本卦 ›",
@@ -175,10 +185,11 @@ fun DayRecordSummaryCard(
                 lineHeight = 20.sp,
             )
         } else {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = when {
@@ -194,7 +205,8 @@ fun DayRecordSummaryCard(
                     TextButton(
                         onClick = onDrawToday,
                         enabled = !isDrawing,
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                        modifier = Modifier.heightIn(min = 48.dp),
                     ) {
                         Text(
                             text = if (isDrawing) "起卦中…" else "起今日卦 ›",
@@ -259,7 +271,8 @@ fun JournalEditorCard(
                 val isSelected = grade == selfRating
                 Box(
                     modifier = Modifier
-                        .heightIn(min = 34.dp)
+                        .heightIn(min = 48.dp)
+                        .widthIn(min = 48.dp)
                         .clip(RoundedCornerShape(4.dp))
                         .background(
                             if (isSelected) CalendarPalette.ChipSelectedBg else CalendarPalette.ChipBg,
@@ -270,8 +283,11 @@ fun JournalEditorCard(
                             shape = RoundedCornerShape(4.dp),
                         )
                         .clickable(role = Role.RadioButton) { onSelectPersonalGrade(grade) }
-                        .semantics { selected = isSelected }
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .semantics {
+                            selected = isSelected
+                            contentDescription = "自评：${grade.label}"
+                        }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -286,16 +302,18 @@ fun JournalEditorCard(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = "我的切身感受",
                 color = CalendarPalette.Ink,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.semantics { heading() },
             )
             Text(
                 text = "${feeling.length}/${DailyRepository.MAX_FEELING_LENGTH}",
@@ -333,10 +351,11 @@ fun JournalEditorCard(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = when (saveStatus) {
@@ -347,6 +366,9 @@ fun JournalEditorCard(
                 },
                 color = if (saveStatus == JournalSaveStatus.ERROR) CalendarPalette.Seal else CalendarPalette.Muted,
                 fontSize = 12.sp,
+                modifier = Modifier.semantics {
+                    liveRegion = LiveRegionMode.Polite
+                },
             )
 
             Button(
@@ -356,7 +378,8 @@ fun JournalEditorCard(
                     containerColor = CalendarPalette.Seal,
                     contentColor = Color(0xFFFFFAF1),
                 ),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                modifier = Modifier.heightIn(min = 48.dp),
             ) {
                 Text(
                     text = "保存手记",

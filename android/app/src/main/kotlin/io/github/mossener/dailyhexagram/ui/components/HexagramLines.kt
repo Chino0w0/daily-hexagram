@@ -8,6 +8,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,6 +33,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -84,6 +87,7 @@ fun HexagramLineBar(
  * Interactive 6-line hexagram diagram rendered strictly top-to-bottom (`5 downTo 0`, 上爻 down to 初爻).
  * Each line row is at least 48dp tall for reliable touch accessibility.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HexagramDiagram(
     bits: String,
@@ -101,12 +105,13 @@ fun HexagramDiagram(
             .border(1.dp, XuanPaperPalette.FigureBorder, shape)
             .padding(horizontal = 7.dp, vertical = 7.dp),
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 3.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = "卦画",
@@ -114,6 +119,7 @@ fun HexagramDiagram(
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
+                modifier = Modifier.semantics { heading() },
             )
             Text(
                 text = "点爻翻转",
@@ -165,7 +171,9 @@ fun HexagramDiagram(
                         isYang = isYang,
                         color = barColor,
                         barHeight = 7.dp,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .widthIn(min = 24.dp),
                     )
                     Text(
                         text = polarity,

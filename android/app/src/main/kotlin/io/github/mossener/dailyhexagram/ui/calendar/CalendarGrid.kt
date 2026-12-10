@@ -6,17 +6,23 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -26,16 +32,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.mossener.dailyhexagram.core.CalendarGrade
@@ -67,53 +77,77 @@ fun CalendarGrid(
         shape = RoundedCornerShape(8.dp),
         border = BorderStroke(1.dp, CalendarPalette.Line),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
+        Column(modifier = Modifier.padding(12.dp)) {
+            val largeFont = LocalDensity.current.fontScale >= 1.35f
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = "${displayedMonth.year}年${displayedMonth.monthValue}月",
-                    color = CalendarPalette.Ink,
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp,
-                )
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    MonthStepButton(
-                        symbol = "‹",
-                        contentDescription = "上个月",
-                        onClick = onPreviousMonth,
+                val stackHeader = largeFont || maxWidth < 290.dp
+                val monthTitle: @Composable () -> Unit = {
+                    Text(
+                        text = "${displayedMonth.year}年${displayedMonth.monthValue}月",
+                        color = CalendarPalette.Ink,
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 22.sp,
+                        modifier = Modifier.semantics { heading() },
                     )
-                    OutlinedButton(
-                        onClick = onJumpToToday,
-                        shape = RoundedCornerShape(5.dp),
-                        border = BorderStroke(1.dp, CalendarPalette.Line),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = CalendarPalette.Surface,
-                            contentColor = CalendarPalette.Ink,
-                        ),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                        modifier = Modifier.height(34.dp),
+                }
+                val monthControls: @Composable () -> Unit = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = "今天",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
+                        MonthStepButton(
+                            symbol = "‹",
+                            contentDescription = "上个月",
+                            onClick = onPreviousMonth,
+                        )
+                        OutlinedButton(
+                            onClick = onJumpToToday,
+                            shape = RoundedCornerShape(5.dp),
+                            border = BorderStroke(1.dp, CalendarPalette.Line),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = CalendarPalette.Surface,
+                                contentColor = CalendarPalette.Ink,
+                            ),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .widthIn(min = 48.dp),
+                        ) {
+                            Text(
+                                text = "今天",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
+                        MonthStepButton(
+                            symbol = "›",
+                            contentDescription = "下个月",
+                            onClick = onNextMonth,
                         )
                     }
-                    MonthStepButton(
-                        symbol = "›",
-                        contentDescription = "下个月",
-                        onClick = onNextMonth,
-                    )
+                }
+                if (stackHeader) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        monthTitle()
+                        monthControls()
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        monthTitle()
+                        monthControls()
+                    }
                 }
             }
 
@@ -121,7 +155,7 @@ fun CalendarGrid(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 WEEKDAY_HEADERS.forEach { dayName ->
                     Text(
@@ -146,7 +180,7 @@ fun CalendarGrid(
                 for (rowIndex in 0 until rows) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         for (colIndex in 0 until 7) {
                             val cellIndex = rowIndex * 7 + colIndex
@@ -167,7 +201,7 @@ fun CalendarGrid(
                                 Spacer(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(54.dp),
+                                        .heightIn(min = 54.dp),
                                 )
                             }
                         }
@@ -184,27 +218,36 @@ fun CalendarGrid(
             )
             Spacer(modifier = Modifier.height(10.dp))
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = "月格上的吉、小吉、凶是当日日签；",
-                    color = CalendarPalette.Muted,
-                    fontSize = 12.sp,
-                )
-                Box(
-                    modifier = Modifier
-                        .size(6.dp)
-                        .clip(CircleShape)
-                        .background(CalendarPalette.Seal),
-                )
-                Text(
-                    text = " 表示写过手记或自评。",
-                    color = CalendarPalette.Muted,
-                    fontSize = 12.sp,
-                )
+            val legendText = buildAnnotatedString {
+                append("月格上的吉、小吉、凶是当日日签；")
+                appendInlineContent("journal_dot", "朱砂圆点")
+                append(" 表示写过手记或自评。")
             }
+            val legendInlineContent = mapOf(
+                "journal_dot" to InlineTextContent(
+                    Placeholder(
+                        width = 8.sp,
+                        height = 8.sp,
+                        placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
+                    ),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(1.dp)
+                            .clip(CircleShape)
+                            .background(CalendarPalette.Seal),
+                    )
+                },
+            )
+            Text(
+                text = legendText,
+                inlineContent = legendInlineContent,
+                color = CalendarPalette.Muted,
+                fontSize = 12.sp,
+                lineHeight = 18.sp,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
@@ -217,7 +260,7 @@ private fun MonthStepButton(
 ) {
     Surface(
         modifier = Modifier
-            .size(34.dp)
+            .size(48.dp)
             .clip(RoundedCornerShape(5.dp))
             .clickable(
                 role = Role.Button,
@@ -280,7 +323,7 @@ private fun CalendarDayCell(
 
     Column(
         modifier = modifier
-            .height(54.dp)
+            .heightIn(min = 54.dp)
             .clip(RoundedCornerShape(5.dp))
             .background(bgColor)
             .border(width = if (isSelected) 1.5.dp else 1.dp, color = borderColor, shape = RoundedCornerShape(5.dp))
@@ -289,7 +332,7 @@ private fun CalendarDayCell(
                 contentDescription = a11yDescription
                 selected = isSelected
             }
-            .padding(horizontal = 2.dp, vertical = 4.dp),
+            .padding(horizontal = 1.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -355,7 +398,7 @@ internal fun DayTagChip(
         modifier = Modifier
             .clip(RoundedCornerShape(3.dp))
             .background(bg)
-            .padding(horizontal = 4.dp, vertical = 1.dp),
+            .padding(horizontal = 2.dp, vertical = 1.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -363,9 +406,9 @@ internal fun DayTagChip(
             color = fg,
             fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            lineHeight = 13.sp,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            lineHeight = 12.sp,
         )
     }
 }

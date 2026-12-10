@@ -35,6 +35,11 @@
    - `DateRolloverTest`（含 `2026-12-31 -> 2027-01-01`）：同日幂等、根 `Sample`/`Daily` 重置、衍生阅读 `Daily->Record` / `Sample->Catalog` 转换、历史选日保持、`ACTION_DATE_CHANGED` 广播触发；
    - `CalendarViewModelTest` & `CalendarScreenUiTest`：跨月日期夹逼（1/31 → 2/28）、550ms 防抖与切日即时 `flushDraft()`、月历四种日格状态与未来日期隐藏编辑器；
    - `SavedStateRecoveryTest`：进程重建后通过 `SavedStateHandle` 恢复 `activeTab`、`trail`、`searchQuery`、`selectedDate`、`displayedMonth`、`selectedMethod`、`yaoExpanded` 与未落盘草稿。
-4. **桌面微件、提醒与真机验收（P4–P5 待实施）**：在小屏和放大字体下检查可读性与触控；检查 TalkBack、系统返回键和数据库升级后手记仍可读。
+4. **无障碍适配、系统返回栈、迁移测试与模拟器全量验收（P4 已完成）**：
+   - **系统返回栈与无障碍**：`DailyHexagramApp` 绑定 `BackHandler` 与 `SourcePathBanner` 一致回退；完成 `HexagramDiagram`、`CalendarGrid`、`FourReadingsCard`、`YaociCard` 与 `JournalEditorCard` 的 `>=48dp` 触控目标、`heading()`、`LiveRegionMode.Polite` 状态播报（起卦/翻爻/保存）、精确 TalkBack 标签及 `320dp`/`360dp` + `fontScale = 2.0f` 窄屏大字体布局适配（由 `BackHandlerAndA11yTest` 锁定）。
+   - **Room 迁移与零权限安全审计**：配置 `room-testing` 与 `androidTest` schema 资源目录，`DailyHexagramMigrationTest`（`androidTest`）校验 `1.json` 创建、读写与重开完整性；`ManifestPermissionAuditTest` 校验 Debug/Release 合并清单零 `INTERNET` 权限；加固 `proguard-rules.pro` 并启用 Release R8 构建（`:app:assembleRelease`）。
+   - **API 35 AVD 真机运行态全量 E2E**：`DailyHexagramE2ETest`（`:app:connectedDebugAndroidTest`）在 API 35 模拟器完整复现 `tests/browser_smoke.py` 流程（同人示例 → 四栏与六爻 → 翻初九得遁 / 翻九五得离 → 互姤 / 综大有 / 错师 → 检索 `13` / `第十三卦` / `䷘` 与乾卦用九 → 起今日卦 → 写手记与自评 → `ActivityScenario.recreate()` 持久化 → 同月日历三档标签 `吉`/`小吉`/`凶`），并附加飞行模式冷启动与 `adb shell am kill` 进程杀灭恢复验收。
+   - **累积门禁命令**：`node tests/engine.cjs && node tests/readings.cjs && node scripts/build.mjs --check && node tools/export_android_assets.mjs --check`，以及 `cd android && .\gradlew.bat :core-yi:test :app:testDebugUnitTest :app:lintDebug :app:connectedDebugAndroidTest :app:assembleRelease`。
+5. **桌面微件与提醒（P5 待实施）**：桌面微件与本地提醒将在下一阶段合入。
 
-当前已交付 HTML 原型与 P0–P3 Android 核心引擎、典籍数据、Compose 详情/卦库、Room 日历持久化与午夜切换恢复，桌面微件、提醒与最终安装包将在后续阶段合入。数据导出、备份和同步没有计入首版承诺；如后续需要，可单独设计。
+当前已交付 HTML 原型与 P0–P4 Android 核心引擎、典籍数据、Compose 详情/卦库、Room 日历持久化、午夜切换恢复、无障碍与大字体适配、迁移测试及模拟器 E2E 验收；桌面微件、提醒与签名发行将在后续阶段合入。数据导出、备份和同步没有计入首版承诺；如后续需要，可单独设计。
