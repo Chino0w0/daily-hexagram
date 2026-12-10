@@ -89,7 +89,7 @@ import io.github.mossener.dailyhexagram.ui.navigation.ActiveDetailState
 import io.github.mossener.dailyhexagram.ui.navigation.ReadingMethod
 import io.github.mossener.dailyhexagram.ui.navigation.TrailNode
 import io.github.mossener.dailyhexagram.ui.theme.ClassicQuoteStyle
-import io.github.mossener.dailyhexagram.ui.theme.XuanPaperPalette
+import io.github.mossener.dailyhexagram.ui.theme.XuanColors
 import kotlin.math.roundToInt
 
 @Composable
@@ -184,6 +184,7 @@ private fun DetailLeadHeader(
     onGoToJournalToday: () -> Unit,
     onReturnToToday: () -> Unit,
 ) {
+    val colors = XuanColors
     val title = if (detail.isNormalTodayView) "今日一卦" else "卦象详解"
     val note = when {
         detail.isNormalTodayView && detail.activeNode is TrailNode.Sample ->
@@ -211,25 +212,25 @@ private fun DetailLeadHeader(
                     Icon(
                         imageVector = YiIcons.Calendar,
                         contentDescription = null,
-                        tint = XuanPaperPalette.Seal,
+                        tint = colors.seal,
                         modifier = Modifier.size(14.dp),
                     )
                     Text(
                         text = detail.contextDateLabel,
-                        color = XuanPaperPalette.Seal,
+                        color = colors.seal,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
                 Text(
                     text = title,
-                    color = XuanPaperPalette.Ink,
+                    color = colors.ink,
                     style = MaterialTheme.typography.displaySmall,
                     modifier = Modifier.semantics { heading() },
                 )
                 Text(
                     text = note,
-                    color = XuanPaperPalette.Slate,
+                    color = colors.slate,
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -243,8 +244,8 @@ private fun DetailLeadHeader(
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                         modifier = Modifier.heightIn(min = 48.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = XuanPaperPalette.Seal,
-                            contentColor = Color(0xFFFFFAF1),
+                            containerColor = colors.seal,
+                            contentColor = colors.onSeal,
                         ),
                     ) {
                         Icon(
@@ -264,8 +265,8 @@ private fun DetailLeadHeader(
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                         modifier = Modifier.heightIn(min = 48.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = XuanPaperPalette.Seal,
-                            contentColor = Color(0xFFFFFAF1),
+                            containerColor = colors.seal,
+                            contentColor = colors.onSeal,
                         ),
                     ) {
                         Icon(
@@ -284,10 +285,10 @@ private fun DetailLeadHeader(
                         shape = RoundedCornerShape(6.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                         modifier = Modifier.heightIn(min = 48.dp),
-                        border = BorderStroke(1.dp, XuanPaperPalette.Line),
+                        border = BorderStroke(1.dp, colors.line),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = XuanPaperPalette.Surface,
-                            contentColor = XuanPaperPalette.Ink,
+                            containerColor = colors.surface,
+                            contentColor = colors.ink,
                         ),
                     ) {
                         Icon(
@@ -378,6 +379,7 @@ private fun SourcePathBanner(
         else -> return
     }
 
+    val colors = XuanColors
     val largeFont = LocalDensity.current.fontScale >= 1.35f
 
     Surface(
@@ -385,8 +387,8 @@ private fun SourcePathBanner(
             .fillMaxWidth()
             .testTag("source_path_banner"),
         shape = RoundedCornerShape(7.dp),
-        color = XuanPaperPalette.SourceBannerBg,
-        border = BorderStroke(1.dp, XuanPaperPalette.SourceBannerBorder),
+        color = colors.sourceBannerBg,
+        border = BorderStroke(1.dp, colors.sourceBannerBorder),
     ) {
         BoxWithConstraints(
             modifier = Modifier
@@ -403,13 +405,13 @@ private fun SourcePathBanner(
                 ) {
                     Text(
                         text = title,
-                        color = XuanPaperPalette.SourceBannerText,
+                        color = colors.sourceBannerText,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
                     )
                     Text(
                         text = desc,
-                        color = XuanPaperPalette.SourceBannerText,
+                        color = colors.sourceBannerText,
                         fontSize = 12.sp,
                         lineHeight = 18.sp,
                     )
@@ -430,12 +432,12 @@ private fun SourcePathBanner(
                     Icon(
                         imageVector = YiIcons.Back,
                         contentDescription = null,
-                        tint = XuanPaperPalette.Seal,
+                        tint = colors.seal,
                         modifier = Modifier.size(14.dp),
                     )
                     Text(
                         text = backLabel,
-                        color = XuanPaperPalette.Seal,
+                        color = colors.seal,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 13.sp,
                         maxLines = 1,
@@ -476,6 +478,7 @@ private fun HeroHexagramCard(
     onFlipLine: (Int) -> Unit,
     onExpandYaociAndScroll: () -> Unit,
 ) {
+    val colors = XuanColors
     val hex = detail.hexagram
     val stateLabel = when (val active = detail.activeNode) {
         is TrailNode.Sample -> "同人示例"
@@ -493,7 +496,7 @@ private fun HeroHexagramCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(XuanPaperPalette.Pine),
+            .background(colors.pine),
     ) {
         ContourBackdrop(
             modifier = Modifier
@@ -548,7 +551,7 @@ private fun HeroHexagramCard(
 
             HorizontalDivider(
                 thickness = 1.dp,
-                color = XuanPaperPalette.HeroSummaryDivider,
+                color = colors.heroSummaryDivider,
             )
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -559,19 +562,19 @@ private fun HeroHexagramCard(
                     Icon(
                         imageVector = YiIcons.Read,
                         contentDescription = null,
-                        tint = XuanPaperPalette.HeroSummaryTitle,
+                        tint = colors.heroSummaryTitle,
                         modifier = Modifier.size(15.dp),
                     )
                     Text(
                         text = "白话总结",
-                        color = XuanPaperPalette.HeroSummaryTitle,
+                        color = colors.heroSummaryTitle,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 13.sp,
                     )
                 }
                 Text(
                     text = summaryText,
-                    color = XuanPaperPalette.HeroSummaryBody,
+                    color = colors.heroSummaryBody,
                     fontSize = 14.sp,
                     lineHeight = 23.sp,
                 )
@@ -589,6 +592,7 @@ private fun HeroIntroSection(
     onExpandYaociAndScroll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = XuanColors
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -611,7 +615,7 @@ private fun HeroIntroSection(
                 modifier = Modifier
                     .border(
                         width = 1.dp,
-                        color = XuanPaperPalette.HeroStateBorder,
+                        color = colors.heroStateBorder,
                         shape = RoundedCornerShape(4.dp),
                     )
                     .semantics(mergeDescendants = true) {
@@ -626,18 +630,18 @@ private fun HeroIntroSection(
                     modifier = Modifier
                         .size(5.dp)
                         .clip(CircleShape)
-                        .background(XuanPaperPalette.HeroStateDot),
+                        .background(colors.heroStateDot),
                 )
                 Text(
                     text = stateLabel,
-                    color = XuanPaperPalette.HeroText,
+                    color = colors.heroText,
                     fontSize = 11.sp,
                 )
             }
 
             Text(
                 text = "第${chineseOrdinal(hexagram.id)}卦",
-                color = XuanPaperPalette.HeroMeta,
+                color = colors.heroMeta,
                 fontSize = 12.sp,
             )
 
@@ -648,7 +652,7 @@ private fun HeroIntroSection(
 
         Text(
             text = hexagram.title,
-            color = XuanPaperPalette.HeroText,
+            color = colors.heroText,
             fontFamily = FontFamily.Serif,
             fontWeight = FontWeight.Bold,
             fontSize = 32.sp,
@@ -660,11 +664,11 @@ private fun HeroIntroSection(
 
         Text(
             text = "上卦 · ${hexagram.upper.chineseName} / 下卦 · ${hexagram.lower.chineseName}",
-            color = XuanPaperPalette.HeroTrigrams,
+            color = colors.heroTrigrams,
             fontSize = 13.sp,
         )
 
-        val underlineColor = XuanPaperPalette.HeroYaoLink.copy(alpha = 0.5f)
+        val underlineColor = colors.heroYaoLink.copy(alpha = 0.5f)
         Box(
             modifier = Modifier
                 .heightIn(min = 48.dp)
@@ -690,13 +694,13 @@ private fun HeroIntroSection(
             ) {
                 Text(
                     text = "读六爻爻辞",
-                    color = XuanPaperPalette.HeroYaoLink,
+                    color = colors.heroYaoLink,
                     fontSize = 13.sp,
                 )
                 Icon(
                     imageVector = YiIcons.Down,
                     contentDescription = null,
-                    tint = XuanPaperPalette.HeroYaoLink,
+                    tint = colors.heroYaoLink,
                     modifier = Modifier.size(13.dp),
                 )
             }
@@ -709,6 +713,7 @@ private fun FourReadingsCard(
     detail: ActiveDetailState,
     onSelectMethod: (ReadingMethod) -> Unit,
 ) {
+    val colors = XuanColors
     var sourcesExpanded by rememberSaveable { mutableStateOf(false) }
     val reading = detail.reading
     val hex = detail.hexagram
@@ -717,8 +722,8 @@ private fun FourReadingsCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
-        color = XuanPaperPalette.Surface,
-        border = BorderStroke(1.dp, XuanPaperPalette.Line),
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.line),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -731,12 +736,12 @@ private fun FourReadingsCard(
                 Icon(
                     imageVector = YiIcons.Book,
                     contentDescription = null,
-                    tint = XuanPaperPalette.Seal,
+                    tint = colors.seal,
                     modifier = Modifier.size(19.dp),
                 )
                 Text(
                     text = "四种解读",
-                    color = XuanPaperPalette.Ink,
+                    color = colors.ink,
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.semantics { heading() },
                 )
@@ -750,7 +755,7 @@ private fun FourReadingsCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(6.dp))
-                        .background(XuanPaperPalette.TabTrackBg)
+                        .background(colors.tabTrackBg)
                         .padding(3.dp),
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
@@ -766,12 +771,12 @@ private fun FourReadingsCard(
                                         .weight(1f)
                                         .heightIn(min = 48.dp)
                                         .clip(RoundedCornerShape(4.dp))
-                                        .background(if (isSelected) XuanPaperPalette.Surface else Color.Transparent)
+                                        .background(if (isSelected) colors.surface else Color.Transparent)
                                         .then(
                                             if (isSelected) {
                                                 Modifier.border(
                                                     1.dp,
-                                                    XuanPaperPalette.TabSelectedBorder,
+                                                    colors.tabSelectedBorder,
                                                     RoundedCornerShape(4.dp),
                                                 )
                                             } else {
@@ -789,7 +794,7 @@ private fun FourReadingsCard(
                                 ) {
                                     Text(
                                         text = method.label,
-                                        color = if (isSelected) XuanPaperPalette.Seal else XuanPaperPalette.Slate,
+                                        color = if (isSelected) colors.seal else colors.slate,
                                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                         fontSize = 13.sp,
                                         textAlign = TextAlign.Center,
@@ -807,24 +812,24 @@ private fun FourReadingsCard(
                     ReadingMethod.GUA -> {
                         Text(
                             text = "卦辞 · 原文",
-                            color = XuanPaperPalette.Muted,
+                            color = colors.muted,
                             style = MaterialTheme.typography.labelMedium,
                         )
                         Text(
                             text = reading.gua.ifBlank { "此处暂缺。" },
-                            color = XuanPaperPalette.Ink,
+                            color = colors.ink,
                             style = ClassicQuoteStyle,
                         )
                         if (reading.guaNote.isNotBlank()) {
-                            HorizontalDivider(color = XuanPaperPalette.SubtleDivider)
+                            HorizontalDivider(color = colors.subtleDivider)
                             Text(
                                 text = "白话",
-                                color = XuanPaperPalette.Muted,
+                                color = colors.muted,
                                 style = MaterialTheme.typography.labelMedium,
                             )
                             Text(
                                 text = reading.guaNote,
-                                color = XuanPaperPalette.Slate,
+                                color = colors.slate,
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
@@ -833,12 +838,12 @@ private fun FourReadingsCard(
                     ReadingMethod.TUAN -> {
                         Text(
                             text = "彖传 · 原文",
-                            color = XuanPaperPalette.Muted,
+                            color = colors.muted,
                             style = MaterialTheme.typography.labelMedium,
                         )
                         Text(
                             text = reading.tuan.ifBlank { "此处暂缺。" },
-                            color = XuanPaperPalette.Ink,
+                            color = colors.ink,
                             style = ClassicQuoteStyle,
                         )
                     }
@@ -846,24 +851,24 @@ private fun FourReadingsCard(
                     ReadingMethod.XIANG -> {
                         Text(
                             text = "大象传 · 原文",
-                            color = XuanPaperPalette.Muted,
+                            color = colors.muted,
                             style = MaterialTheme.typography.labelMedium,
                         )
                         Text(
                             text = reading.xiang.ifBlank { "此处暂缺。" },
-                            color = XuanPaperPalette.Ink,
+                            color = colors.ink,
                             style = ClassicQuoteStyle,
                         )
                         if (reading.xiangNote.isNotBlank()) {
-                            HorizontalDivider(color = XuanPaperPalette.SubtleDivider)
+                            HorizontalDivider(color = colors.subtleDivider)
                             Text(
                                 text = "白话",
-                                color = XuanPaperPalette.Muted,
+                                color = colors.muted,
                                 style = MaterialTheme.typography.labelMedium,
                             )
                             Text(
                                 text = reading.xiangNote,
-                                color = XuanPaperPalette.Slate,
+                                color = colors.slate,
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
@@ -882,21 +887,21 @@ private fun FourReadingsCard(
                         ) {
                             Text(
                                 text = sourceLabel,
-                                color = XuanPaperPalette.Muted,
+                                color = colors.muted,
                                 style = MaterialTheme.typography.labelMedium,
                             )
                             GradeTag(grade = reading.heluoTag)
                         }
                         Text(
                             text = reading.heluoText.ifBlank { "此卦的河洛资料尚待校核。" },
-                            color = if (isSample) XuanPaperPalette.Ink else XuanPaperPalette.Slate,
+                            color = if (isSample) colors.ink else colors.slate,
                             style = if (isSample) ClassicQuoteStyle else MaterialTheme.typography.bodyMedium,
                         )
                     }
                 }
             }
 
-            HorizontalDivider(color = XuanPaperPalette.DashedDivider)
+            HorizontalDivider(color = colors.dashedDivider)
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(
@@ -914,14 +919,14 @@ private fun FourReadingsCard(
                 ) {
                     Text(
                         text = "内容出处与评级",
-                        color = XuanPaperPalette.Slate,
+                        color = colors.slate,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                     )
                     Icon(
                         imageVector = YiIcons.Down,
                         contentDescription = if (sourcesExpanded) "收起出处" else "展开出处",
-                        tint = XuanPaperPalette.Muted,
+                        tint = colors.muted,
                         modifier = Modifier
                             .size(14.dp)
                             .rotate(if (sourcesExpanded) 180f else 0f),
@@ -931,7 +936,7 @@ private fun FourReadingsCard(
                 AnimatedVisibility(visible = sourcesExpanded) {
                     val linkStyle = TextLinkStyles(
                         style = SpanStyle(
-                            color = XuanPaperPalette.Seal,
+                            color = colors.seal,
                             textDecoration = TextDecoration.Underline,
                         ),
                     )
@@ -939,7 +944,7 @@ private fun FourReadingsCard(
                     val wikisourceUrl = reading.sourceUrl.ifBlank { detail.license.sourceUrl }
 
                     val attributionText: AnnotatedString = buildAnnotatedString {
-                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = XuanPaperPalette.Slate)) {
+                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = colors.slate)) {
                             append("经传原文：")
                         }
                         withLink(
@@ -963,7 +968,7 @@ private fun FourReadingsCard(
                         }
                         append(" 分享。\n\n")
 
-                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = XuanPaperPalette.Slate)) {
+                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = colors.slate)) {
                             append("解读：")
                         }
                         if (hex.id == TrailNode.DEFAULT_SAMPLE_HEX_ID) {
@@ -1012,7 +1017,7 @@ private fun FourReadingsCard(
                         }
                         append("白话总结由本项目编写。\n\n")
 
-                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = XuanPaperPalette.Slate)) {
+                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = colors.slate)) {
                             append("日签：")
                         }
                         append("吉、小吉、凶为本项目的日历分档；个人自评由记录者自行填写。")
@@ -1020,7 +1025,7 @@ private fun FourReadingsCard(
 
                     Text(
                         text = attributionText,
-                        color = XuanPaperPalette.Muted,
+                        color = colors.muted,
                         fontSize = 12.sp,
                         lineHeight = 19.sp,
                         modifier = Modifier.padding(top = 4.dp),
@@ -1037,6 +1042,7 @@ private fun YaociCard(
     detail: ActiveDetailState,
     onToggle: () -> Unit,
 ) {
+    val colors = XuanColors
     val hex = detail.hexagram
     val reading = detail.reading
     val extraLabel = when (hex.id) {
@@ -1051,8 +1057,8 @@ private fun YaociCard(
             .fillMaxWidth()
             .testTag("yaoci_card"),
         shape = RoundedCornerShape(8.dp),
-        color = XuanPaperPalette.Surface,
-        border = BorderStroke(1.dp, XuanPaperPalette.Line),
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.line),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -1082,26 +1088,26 @@ private fun YaociCard(
                         Icon(
                             imageVector = YiIcons.Lines,
                             contentDescription = null,
-                            tint = XuanPaperPalette.Seal,
+                            tint = colors.seal,
                             modifier = Modifier.size(19.dp),
                         )
                         Text(
                             text = "六爻爻辞",
-                            color = XuanPaperPalette.Ink,
+                            color = colors.ink,
                             style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier.semantics { heading() },
                         )
                     }
                     Text(
                         text = "初爻至上爻",
-                        color = XuanPaperPalette.Muted,
+                        color = colors.muted,
                         fontSize = 12.sp,
                     )
                 }
                 Icon(
                     imageVector = YiIcons.Down,
                     contentDescription = if (detail.yaociExpanded) "收起六爻爻辞" else "展开六爻爻辞",
-                    tint = XuanPaperPalette.Muted,
+                    tint = colors.muted,
                     modifier = Modifier
                         .size(15.dp)
                         .rotate(if (detail.yaociExpanded) 180f else 0f),
@@ -1120,7 +1126,7 @@ private fun YaociCard(
                         val text = HexagramEngine.stripLinePrefix(rawLine, label)
                             .ifBlank { "此爻原文待补。" }
 
-                        HorizontalDivider(color = XuanPaperPalette.SubtleDivider)
+                        HorizontalDivider(color = colors.subtleDivider)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1131,7 +1137,7 @@ private fun YaociCard(
                         ) {
                             Text(
                                 text = label,
-                                color = XuanPaperPalette.Seal,
+                                color = colors.seal,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp,
                                 modifier = Modifier
@@ -1140,7 +1146,7 @@ private fun YaociCard(
                             )
                             Text(
                                 text = text,
-                                color = XuanPaperPalette.Ink,
+                                color = colors.ink,
                                 fontFamily = FontFamily.Serif,
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 16.sp,
@@ -1151,7 +1157,7 @@ private fun YaociCard(
                     }
 
                     if (extraLabel != null && extraText != null) {
-                        HorizontalDivider(color = XuanPaperPalette.SubtleDivider)
+                        HorizontalDivider(color = colors.subtleDivider)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1162,7 +1168,7 @@ private fun YaociCard(
                         ) {
                             Text(
                                 text = extraLabel,
-                                color = XuanPaperPalette.Seal,
+                                color = colors.seal,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp,
                                 modifier = Modifier
@@ -1171,7 +1177,7 @@ private fun YaociCard(
                             )
                             Text(
                                 text = HexagramEngine.stripLinePrefix(extraText, extraLabel),
-                                color = XuanPaperPalette.Ink,
+                                color = colors.ink,
                                 fontFamily = FontFamily.Serif,
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 16.sp,
@@ -1191,6 +1197,7 @@ private fun RelatedHexagramsCard(
     hexagram: Hexagram,
     onOpenRelation: (RelationKind) -> Unit,
 ) {
+    val colors = XuanColors
     val links = remember(hexagram.id) { HexagramEngine.related(hexagram.id) } ?: return
     val items = listOf(
         Triple(RelationKind.HU, "从内爻看事态的发展。", links.hu),
@@ -1201,8 +1208,8 @@ private fun RelatedHexagramsCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
-        color = XuanPaperPalette.Surface,
-        border = BorderStroke(1.dp, XuanPaperPalette.Line),
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.line),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -1216,12 +1223,12 @@ private fun RelatedHexagramsCard(
                 Icon(
                     imageVector = YiIcons.Branch,
                     contentDescription = null,
-                    tint = XuanPaperPalette.Seal,
+                    tint = colors.seal,
                     modifier = Modifier.size(19.dp),
                 )
                 Text(
                     text = "关联卦",
-                    color = XuanPaperPalette.Ink,
+                    color = colors.ink,
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.semantics { heading() },
                 )
@@ -1229,7 +1236,7 @@ private fun RelatedHexagramsCard(
 
             items.forEachIndexed { idx, (kind, brief, target) ->
                 if (idx > 0) {
-                    HorizontalDivider(color = XuanPaperPalette.SubtleDivider)
+                    HorizontalDivider(color = colors.subtleDivider)
                 }
                 Row(
                     modifier = Modifier
@@ -1251,13 +1258,13 @@ private fun RelatedHexagramsCard(
                     ) {
                         Text(
                             text = kind.displayName,
-                            color = XuanPaperPalette.Ink,
+                            color = colors.ink,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 15.sp,
                         )
                         Text(
                             text = brief,
-                            color = XuanPaperPalette.Muted,
+                            color = colors.muted,
                             fontSize = 12.sp,
                             lineHeight = 18.sp,
                         )
@@ -1268,13 +1275,13 @@ private fun RelatedHexagramsCard(
                     ) {
                         Text(
                             text = target.name,
-                            color = XuanPaperPalette.Ink,
+                            color = colors.ink,
                             fontSize = 14.sp,
                         )
                         Icon(
                             imageVector = YiIcons.Right,
                             contentDescription = "查看${kind.displayName}：${target.title}",
-                            tint = XuanPaperPalette.Slate,
+                            tint = colors.slate,
                             modifier = Modifier.size(14.dp),
                         )
                     }

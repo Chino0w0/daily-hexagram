@@ -51,9 +51,10 @@ import androidx.compose.ui.unit.sp
 import io.github.mossener.dailyhexagram.core.CalendarGrade
 import io.github.mossener.dailyhexagram.core.HexagramEngine
 import io.github.mossener.dailyhexagram.ui.components.GradeTagTone
+import io.github.mossener.dailyhexagram.ui.components.themedColors
 import io.github.mossener.dailyhexagram.ui.components.toTagTone
 import io.github.mossener.dailyhexagram.ui.navigation.DayRecordSnapshot
-import io.github.mossener.dailyhexagram.ui.theme.XuanPaperPalette
+import io.github.mossener.dailyhexagram.ui.theme.XuanColors
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -366,8 +367,8 @@ private fun CalendarDayCell(
         } else if (hexagram != null) {
             DayTagChip(
                 text = "已起卦",
-                bg = XuanPaperPalette.TagNeutralBg,
-                fg = XuanPaperPalette.TagNeutralText,
+                bg = XuanColors.tagNeutralBg,
+                fg = XuanColors.tagNeutralText,
             )
         } else {
             Spacer(modifier = Modifier.height(16.dp))
@@ -381,10 +382,11 @@ internal fun DayGradeTag(
     prefix: String = "",
 ) {
     val tone: GradeTagTone = grade.toTagTone()
+    val (bg, fg) = tone.themedColors()
     DayTagChip(
         text = "$prefix${grade.label}",
-        bg = tone.background,
-        fg = tone.foreground,
+        bg = bg,
+        fg = fg,
     )
 }
 

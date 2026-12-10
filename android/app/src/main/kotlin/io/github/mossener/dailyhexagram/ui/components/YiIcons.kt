@@ -153,6 +153,23 @@ object YiIcons {
         }
     }
 
+    val Settings: ImageVector by lazy {
+        strokeIcon("YiSettings") {
+            moveTo(15.2f, 12f)
+            arcTo(3.2f, 3.2f, 0f, true, true, 8.8f, 12f)
+            arcTo(3.2f, 3.2f, 0f, true, true, 15.2f, 12f)
+            close()
+            moveTo(12f, 3f); verticalLineToRelative(2.2f)
+            moveTo(12f, 18.8f); verticalLineToRelative(2.2f)
+            moveTo(3f, 12f); horizontalLineToRelative(2.2f)
+            moveTo(18.8f, 12f); horizontalLineToRelative(2.2f)
+            moveTo(5.6f, 5.6f); lineToRelative(1.6f, 1.6f)
+            moveTo(16.8f, 16.8f); lineToRelative(1.6f, 1.6f)
+            moveTo(18.4f, 5.6f); lineToRelative(-1.6f, 1.6f)
+            moveTo(7.2f, 16.8f); lineToRelative(-1.6f, 1.6f)
+        }
+    }
+
     private inline fun strokeIcon(
         name: String,
         crossinline block: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit,

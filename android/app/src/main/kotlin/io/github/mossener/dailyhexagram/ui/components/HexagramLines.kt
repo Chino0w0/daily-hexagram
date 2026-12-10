@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.mossener.dailyhexagram.core.HexagramEngine
-import io.github.mossener.dailyhexagram.ui.theme.XuanPaperPalette
+import io.github.mossener.dailyhexagram.ui.theme.XuanColors
 
 /**
  * Shared hexagram line bar primitive: solid for Yang ('1'), 42%/16%/42% split for Yin ('0').
@@ -97,12 +97,13 @@ fun HexagramDiagram(
     require(bits.length == 6 && bits.all { it == '0' || it == '1' }) {
         "HexagramDiagram requires 6-bit string, got: $bits"
     }
+    val colors = XuanColors
     val shape = RoundedCornerShape(8.dp)
     Column(
         modifier = modifier
             .clip(shape)
-            .background(XuanPaperPalette.FigureBg)
-            .border(1.dp, XuanPaperPalette.FigureBorder, shape)
+            .background(colors.figureBg)
+            .border(1.dp, colors.figureBorder, shape)
             .padding(horizontal = 7.dp, vertical = 7.dp),
     ) {
         FlowRow(
@@ -115,7 +116,7 @@ fun HexagramDiagram(
         ) {
             Text(
                 text = "卦画",
-                color = XuanPaperPalette.FigureTitle,
+                color = colors.figureTitle,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
@@ -123,7 +124,7 @@ fun HexagramDiagram(
             )
             Text(
                 text = "点爻翻转",
-                color = XuanPaperPalette.FigureCaption,
+                color = colors.figureCaption,
                 fontFamily = FontFamily.SansSerif,
                 fontSize = 10.sp,
             )
@@ -137,8 +138,8 @@ fun HexagramDiagram(
                 val polarity = HexagramEngine.polarityName(bits[index])
                 val interactionSource = remember { MutableInteractionSource() }
                 val isPressed by interactionSource.collectIsPressedAsState()
-                val rowBg = if (isPressed) XuanPaperPalette.FigurePressedBg else Color.Transparent
-                val barColor = if (isPressed) XuanPaperPalette.Seal else XuanPaperPalette.FigureInkLine
+                val rowBg = if (isPressed) colors.figurePressedBg else Color.Transparent
+                val barColor = if (isPressed) colors.seal else colors.figureInkLine
 
                 Row(
                     modifier = Modifier
@@ -162,7 +163,7 @@ fun HexagramDiagram(
                 ) {
                     Text(
                         text = label,
-                        color = XuanPaperPalette.FigureLineName,
+                        color = colors.figureLineName,
                         fontFamily = FontFamily.SansSerif,
                         fontSize = 11.sp,
                         modifier = Modifier.widthIn(min = 25.dp),
@@ -177,7 +178,7 @@ fun HexagramDiagram(
                     )
                     Text(
                         text = polarity,
-                        color = XuanPaperPalette.FigureLineName,
+                        color = colors.figureLineName,
                         fontFamily = FontFamily.SansSerif,
                         fontSize = 10.sp,
                         textAlign = TextAlign.End,
@@ -209,7 +210,7 @@ fun MiniHexagram(
         for (index in 5 downTo 0) {
             HexagramLineBar(
                 isYang = bits[index] == '1',
-                color = XuanPaperPalette.FigureInkLine,
+                color = XuanColors.figureInkLine,
                 barHeight = 3.dp,
                 modifier = Modifier.fillMaxWidth(),
             )

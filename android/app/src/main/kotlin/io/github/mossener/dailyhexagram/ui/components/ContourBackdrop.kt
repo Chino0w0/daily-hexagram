@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import io.github.mossener.dailyhexagram.ui.theme.XuanPaperPalette
+import io.github.mossener.dailyhexagram.ui.theme.XuanColors
 
 /**
  * Subtle layered ink-wash mountain contour lines behind the deep-pine hero card.
@@ -15,7 +15,7 @@ import io.github.mossener.dailyhexagram.ui.theme.XuanPaperPalette
 @Composable
 fun ContourBackdrop(
     modifier: Modifier = Modifier,
-    color: Color = XuanPaperPalette.HeroContour.copy(alpha = 0.17f),
+    color: Color = XuanColors.heroContour.copy(alpha = 0.17f),
 ) {
     Canvas(modifier = modifier) {
         val w = size.width

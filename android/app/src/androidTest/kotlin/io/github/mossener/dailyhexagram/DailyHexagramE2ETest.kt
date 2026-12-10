@@ -1,9 +1,13 @@
 package io.github.mossener.dailyhexagram
 
 import android.content.Context
+import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -19,7 +23,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.mossener.dailyhexagram.data.local.DailyHexagramDatabase
 import io.github.mossener.dailyhexagram.data.local.DayEntryEntity
+import io.github.mossener.dailyhexagram.data.preferences.ThemeMode
+import io.github.mossener.dailyhexagram.data.preferences.ThemePreferencesRepository
 import io.github.mossener.dailyhexagram.ui.navigation.AppDestination
+import io.github.mossener.dailyhexagram.widget.DailyHexagramWidget
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -46,6 +53,9 @@ class DailyHexagramE2ETest {
     @Before
     fun setUp() {
         DailyHexagramDatabase.getInstance(context).clearAllTables()
+        runBlocking {
+            ThemePreferencesRepository(context).setThemeMode(ThemeMode.SYSTEM)
+        }
     }
 
     @After
@@ -53,6 +63,9 @@ class DailyHexagramE2ETest {
         scenario?.close()
         scenario = null
         DailyHexagramDatabase.getInstance(context).clearAllTables()
+        runBlocking {
+            ThemePreferencesRepository(context).setThemeMode(ThemeMode.SYSTEM)
+        }
     }
 
     @Test
@@ -245,5 +258,55 @@ class DailyHexagramE2ETest {
         composeRule.onNodeWithContentDescription("$dayBad，坎为水，日签凶")
             .performScrollTo()
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun settingsSheetSwitchesNightInkThemeAndPersistsAcrossRecreation() {
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("top_bar_settings_button").performClick()
+        composeRule.waitUntil(timeoutMillis = 5000) {
+            composeRule.onAllNodesWithText("外观主题").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        composeRule.onNodeWithTag("settings_sheet").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_export_json").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_export_markdown").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_import_json").performScrollTo().assertIsDisplayed()
+
+        composeRule.onNodeWithTag("reminder_morning_switch").performScrollTo().assertIsOff()
+        composeRule.onNodeWithTag("reminder_evening_switch").performScrollTo().assertIsOff()
+
+        composeRule.onNodeWithTag("settings_theme_DARK").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("settings_theme_DARK").assertIsSelected()
+
+        composeRule.onNodeWithTag("settings_close_button").performClick()
+        composeRule.waitUntil(timeoutMillis = 5000) {
+            composeRule.onAllNodesWithTag("settings_sheet").fetchSemanticsNodes().isEmpty()
+        }
+        composeRule.onNodeWithTag("settings_sheet").assertDoesNotExist()
+
+        scenario!!.recreate()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("top_bar_settings_button").performClick()
+        composeRule.waitUntil(timeoutMillis = 5000) {
+            composeRule.onAllNodesWithText("外观主题").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("settings_theme_DARK").performScrollTo().assertIsSelected()
+    }
+
+    @Test
+    fun widgetDeepLinkOpensCalendarDestinationDirectly() {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            putExtra(DailyHexagramWidget.EXTRA_OPEN_DESTINATION, DailyHexagramWidget.DESTINATION_CALENDAR)
+        }
+        scenario = ActivityScenario.launch(intent)
+        composeRule.waitUntil(timeoutMillis = 5000) {
+            composeRule.onAllNodesWithText("保存手记").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("今日手记").performScrollTo().assertIsDisplayed()
     }
 }

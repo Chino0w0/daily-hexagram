@@ -40,6 +40,21 @@
    - **Room 迁移与零权限安全审计**：配置 `room-testing` 与 `androidTest` schema 资源目录，`DailyHexagramMigrationTest`（`androidTest`）校验 `1.json` 创建、读写与重开完整性；`ManifestPermissionAuditTest` 校验 Debug/Release 合并清单零 `INTERNET` 权限；加固 `proguard-rules.pro` 并启用 Release R8 构建（`:app:assembleRelease`）。
    - **API 35 AVD 真机运行态全量 E2E**：`DailyHexagramE2ETest`（`:app:connectedDebugAndroidTest`）在 API 35 模拟器完整复现 `tests/browser_smoke.py` 流程（同人示例 → 四栏与六爻 → 翻初九得遁 / 翻九五得离 → 互姤 / 综大有 / 错师 → 检索 `13` / `第十三卦` / `䷘` 与乾卦用九 → 起今日卦 → 写手记与自评 → `ActivityScenario.recreate()` 持久化 → 同月日历三档标签 `吉`/`小吉`/`凶`），并附加飞行模式冷启动与 `adb shell am kill` 进程杀灭恢复验收。
    - **累积门禁命令**：`node tests/engine.cjs && node tests/readings.cjs && node scripts/build.mjs --check && node tools/export_android_assets.mjs --check`，以及 `cd android && .\gradlew.bat :core-yi:test :app:testDebugUnitTest :app:lintDebug :app:connectedDebugAndroidTest :app:assembleRelease`。
-5. **桌面微件与提醒（P5 待实施）**：桌面微件与本地提醒将在下一阶段合入。
+5. **本地备份导出导入、夜墨深色模式、桌面微件与定时提醒（P5 已完成）**：
+   - **SAF 本地备份与 Markdown 导出**：`BackupSerializer`（schema v1 JSON + SHA-256 校验和与严格字段边界校验）、`MarkdownJournalExporter`（按 `## YYYY年M月` 分组导出）、`BackupRepository`（预检 `inspectBackup()` 与原子事务 `importBackup()` 支持「保留现有并补缺」与「覆盖冲突记录」），配合 `SettingsSheet` 的零权限系统 SAF 选择器。
+   - **夜墨深色模式**：`ThemeMode`（`SYSTEM` / `LIGHT` / `DARK`）持久化于 DataStore，切换后实时刷新全界面 `XuanColors` 与系统栏明暗样式。
+   - **Jetpack Glance 桌面微件**：`DailyHexagramWidget`（2×2 / 4×2 响应式尺寸与日夜适配）区分未起卦（「点击起今日卦」直达今日页）与已起卦（卦名、`5 downTo 0` 六爻画、三档日签、1 行提醒及「手记」快捷跳转），并在起卦、保存手记、导入备份与跨午夜时自动刷新。
+   - **低打扰本地定时提醒**：默认关闭，仅用户开启开关时在 API 33+ 请求 `POST_NOTIFICATIONS`（拒绝提供说明卡片）；`MorningCastReminderWorker` 在已起卦时静默跳过，`EveningJournalReminderWorker` 在已有感受或自评时静默跳过，`BootCompletedReceiver` 在重启与改时区后自动重调度。
+   - **P5 验证用例**：`BackupSerializerTest`、`BackupRepositoryConflictTest`、`MarkdownExporterTest`、`ThemePreferencesTest`、`SettingsSheetAndThemeTest`、`WidgetStateMapperTest`、`ReminderTimeCalculatorTest`、`ReminderWorkerSkipTest`、`ReminderPreferencesAndNotificationTest`，以及 `DailyHexagramE2ETest` 中的设置与夜墨深色切换持久化用例。
 
-当前已交付 HTML 原型与 P0–P4 Android 核心引擎、典籍数据、Compose 详情/卦库、Room 日历持久化、午夜切换恢复、无障碍与大字体适配、迁移测试及模拟器 E2E 验收；桌面微件、提醒与签名发行将在后续阶段合入。数据导出、备份和同步没有计入首版承诺；如后续需要，可单独设计。
+## Android v1.1 扩展功能表
+
+| 功能 | 交互与规则 | 验收标准 |
+| --- | --- | --- |
+| 外观主题切换 | 顶栏齿轮打开设置面板，选择「跟随系统 / 宣纸浅色 / 夜墨深色」 | 立即切换全局色彩与系统栏，杀进程重建后保持所选主题，全界面对比度 `>=4.5:1`。 |
+| JSON 备份导出/导入 | 零权限 SAF 导出全量 JSON，导入前弹窗显示总数/新增/冲突/空白条数与冲突策略 | 篡改校验和、非法日期、越界卦号或超 2000 字感受被拒绝；默认合并保留本地已有本卦与非空手记。 |
+| Markdown 手记归档 | 零权限 SAF 导出按月分组的离线 Markdown 文本 | 仅输出本地记录，包含日期、卦名、三档日签、自评与手记正文。 |
+| 桌面微件 | 添加「今日一卦」微件（2×2 或 4×2） | 未起卦提示起卦并跳转 `today`；起卦后刷新显示六爻画（上爻至初爻）与三档日签，点「手记」跳转 `calendar`。 |
+| 本地定时提醒 | 在设置面板开启晨起（默认 `08:00`）或晚间（默认 `21:00`）提醒并调时段 | 默认关闭；今日已起卦不发晨起提醒，已记手记或自评不发晚间提醒，重开机与改时区后自动重排。 |
+
+当前已交付 HTML 原型与 P0–P5 Android v1.1.0 完整离线应用：核心引擎、典籍数据、Compose 详情/卦库、Room 日历持久化、午夜切换恢复、无障碍与大字体适配、SAF 本地备份与 Markdown 导出、夜墨深色模式、Glance 桌面微件、低打扰本地定时提醒、迁移测试及 API 35 模拟器全量 E2E 验收；仍保持零网络权限、零账号体系，无云端同步。

@@ -59,7 +59,7 @@ import io.github.mossener.dailyhexagram.ui.components.MiniHexagram
 import io.github.mossener.dailyhexagram.ui.components.YiIcons
 import io.github.mossener.dailyhexagram.ui.components.chineseOrdinal
 import io.github.mossener.dailyhexagram.ui.theme.TabularNumeralStyle
-import io.github.mossener.dailyhexagram.ui.theme.XuanPaperPalette
+import io.github.mossener.dailyhexagram.ui.theme.XuanColors
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -72,6 +72,7 @@ fun LibraryScreen(
     modifier: Modifier = Modifier,
     gridState: LazyGridState = rememberLazyGridState(),
 ) {
+    val colors = XuanColors
     var searchFocused by remember { mutableStateOf(false) }
     var lastScrollQuery by rememberSaveable { mutableStateOf(query) }
     val largeFont = LocalDensity.current.fontScale >= 1.4f
@@ -95,18 +96,18 @@ fun LibraryScreen(
         ) {
             Text(
                 text = "易经卦库",
-                color = XuanPaperPalette.Seal,
+                color = colors.seal,
                 style = MaterialTheme.typography.labelMedium,
             )
             Text(
                 text = "六十四卦",
-                color = XuanPaperPalette.Ink,
+                color = colors.ink,
                 style = MaterialTheme.typography.displaySmall,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
                 text = "按卦名查找，或依文王卦序浏览。",
-                color = XuanPaperPalette.Slate,
+                color = colors.slate,
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -117,10 +118,10 @@ fun LibraryScreen(
                 modifier = boxModifier
                     .heightIn(min = 48.dp)
                     .clip(searchShape)
-                    .background(XuanPaperPalette.Surface)
+                    .background(colors.surface)
                     .border(
                         width = 1.dp,
-                        color = if (searchFocused) XuanPaperPalette.Seal else XuanPaperPalette.SearchBorder,
+                        color = if (searchFocused) colors.seal else colors.searchBorder,
                         shape = searchShape,
                     )
                     .padding(horizontal = 12.dp),
@@ -130,7 +131,7 @@ fun LibraryScreen(
                 Icon(
                     imageVector = YiIcons.Search,
                     contentDescription = null,
-                    tint = XuanPaperPalette.Muted,
+                    tint = colors.muted,
                     modifier = Modifier.size(18.dp),
                 )
                 Box(
@@ -140,7 +141,7 @@ fun LibraryScreen(
                     if (query.isEmpty()) {
                         Text(
                             text = "搜索卦名、全称或卦序，如「同人」",
-                            color = XuanPaperPalette.Muted,
+                            color = colors.muted,
                             fontSize = 14.sp,
                             maxLines = if (largeFont) 2 else 1,
                             overflow = TextOverflow.Ellipsis,
@@ -151,11 +152,11 @@ fun LibraryScreen(
                         onValueChange = onQueryChange,
                         singleLine = true,
                         textStyle = TextStyle(
-                            color = XuanPaperPalette.Ink,
+                            color = colors.ink,
                             fontFamily = FontFamily.SansSerif,
                             fontSize = 15.sp,
                         ),
-                        cursorBrush = SolidColor(XuanPaperPalette.Seal),
+                        cursorBrush = SolidColor(colors.seal),
                         modifier = Modifier
                             .fillMaxWidth()
                             .onFocusChanged { searchFocused = it.isFocused }
@@ -173,7 +174,7 @@ fun LibraryScreen(
                         Icon(
                             imageVector = YiIcons.Close,
                             contentDescription = "清空搜索",
-                            tint = XuanPaperPalette.Muted,
+                            tint = colors.muted,
                             modifier = Modifier.size(16.dp),
                         )
                     }
@@ -191,7 +192,7 @@ fun LibraryScreen(
                 searchBox(Modifier.fillMaxWidth())
                 Text(
                     text = "${results.size} / 64 卦",
-                    color = XuanPaperPalette.Muted,
+                    color = colors.muted,
                     style = TabularNumeralStyle.copy(fontSize = 12.sp),
                     modifier = Modifier.testTag("library_count"),
                 )
@@ -207,7 +208,7 @@ fun LibraryScreen(
                 searchBox(Modifier.weight(1f))
                 Text(
                     text = "${results.size} / 64 卦",
-                    color = XuanPaperPalette.Muted,
+                    color = colors.muted,
                     style = TabularNumeralStyle.copy(fontSize = 12.sp),
                     maxLines = 1,
                     modifier = Modifier.testTag("library_count"),
@@ -232,12 +233,12 @@ fun LibraryScreen(
                             .fillMaxWidth()
                             .testTag("library_empty_state"),
                         shape = RoundedCornerShape(6.dp),
-                        color = XuanPaperPalette.Surface,
-                        border = BorderStroke(1.dp, XuanPaperPalette.Line),
+                        color = colors.surface,
+                        border = BorderStroke(1.dp, colors.line),
                     ) {
                         Text(
                             text = "没有找到“$query”。可以试试卦名、全称或卦序。",
-                            color = XuanPaperPalette.Slate,
+                            color = colors.slate,
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 28.dp),
@@ -264,6 +265,7 @@ private fun LibraryHexagramCard(
     hexagram: Hexagram,
     onClick: () -> Unit,
 ) {
+    val colors = XuanColors
     val cardShape = RoundedCornerShape(6.dp)
     val paddedId = hexagram.id.toString().padStart(2, '0')
     Surface(
@@ -277,8 +279,8 @@ private fun LibraryHexagramCard(
             }
             .testTag("library_item_${hexagram.id}"),
         shape = cardShape,
-        color = XuanPaperPalette.Surface,
-        border = BorderStroke(1.dp, XuanPaperPalette.Line),
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.line),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
@@ -289,12 +291,12 @@ private fun LibraryHexagramCard(
             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(
                     text = "第 $paddedId 卦",
-                    color = XuanPaperPalette.Muted,
+                    color = colors.muted,
                     style = TabularNumeralStyle.copy(fontSize = 11.sp),
                 )
                 Text(
                     text = hexagram.title,
-                    color = XuanPaperPalette.Ink,
+                    color = colors.ink,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 16.sp,

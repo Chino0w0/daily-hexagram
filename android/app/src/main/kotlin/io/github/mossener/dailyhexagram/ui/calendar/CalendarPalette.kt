@@ -1,27 +1,47 @@
 package io.github.mossener.dailyhexagram.ui.calendar
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
-import io.github.mossener.dailyhexagram.ui.theme.XuanPaperPalette
+import io.github.mossener.dailyhexagram.ui.theme.XuanColors
 
 /**
- * Calendar-specific tints paired with [XuanPaperPalette].
+ * Calendar-specific theme-aware color accessors backed by [XuanColors].
  */
 internal object CalendarPalette {
-    val Paper = XuanPaperPalette.Paper
-    val Surface = XuanPaperPalette.Surface
-    val Ink = XuanPaperPalette.Ink
-    val Slate = XuanPaperPalette.Slate
-    val Muted = XuanPaperPalette.Muted
-    val Line = XuanPaperPalette.Line
-    val Seal = XuanPaperPalette.Seal
+    val Paper: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.paper
+    val Surface: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.surface
+    val Ink: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.ink
+    val Slate: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.slate
+    val Muted: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.muted
+    val Line: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.line
+    val Seal: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.seal
+    val OnSeal: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.onSeal
 
-    val DayDefaultBg = Color(0xFFF7F7EF)
-    val DaySelectedBg = Color(0xFFF6EBDF)
-    val DayFutureBg = Color(0xFFFAFAF4)
-    val DayFutureText = Color(0xFF7D8378)
-    val RecordBoxBg = Color(0xFFEFF2E8)
-    val ChipBg = Color(0xFFFBFBF4)
-    val ChipSelectedBg = Color(0xFFE8EEE2)
-    val ChipSelectedBorder = Color(0xFF87977E)
-    val ChipSelectedText = Color(0xFF294B33)
+    val DayDefaultBg: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.dayDefaultBg
+    val DaySelectedBg: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.daySelectedBg
+    val DayFutureBg: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.dayFutureBg
+    val DayFutureText: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.dayFutureText
+    val RecordBoxBg: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.recordBoxBg
+    val ChipBg: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.chipBg
+    val ChipSelectedBg: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.chipSelectedBg
+    val ChipSelectedBorder: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.chipSelectedBorder
+    val ChipSelectedText: Color
+        @Composable @ReadOnlyComposable get() = XuanColors.chipSelectedText
 }

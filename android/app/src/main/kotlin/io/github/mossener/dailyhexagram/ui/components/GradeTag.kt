@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -17,6 +18,7 @@ import androidx.compose.ui.unit.sp
 import io.github.mossener.dailyhexagram.core.CalendarGrade
 import io.github.mossener.dailyhexagram.core.HeluoGrade
 import io.github.mossener.dailyhexagram.core.PersonalGrade
+import io.github.mossener.dailyhexagram.ui.theme.XuanColors
 import io.github.mossener.dailyhexagram.ui.theme.XuanPaperPalette
 
 enum class GradeTagTone(val background: Color, val foreground: Color) {
@@ -24,6 +26,18 @@ enum class GradeTagTone(val background: Color, val foreground: Color) {
     SMALL_GOOD(XuanPaperPalette.TagSmallBg, XuanPaperPalette.TagSmallText),
     BAD(XuanPaperPalette.TagBadBg, XuanPaperPalette.TagBadText),
     NEUTRAL(XuanPaperPalette.TagNeutralBg, XuanPaperPalette.TagNeutralText),
+}
+
+@Composable
+@ReadOnlyComposable
+fun GradeTagTone.themedColors(): Pair<Color, Color> {
+    val colors = XuanColors
+    return when (this) {
+        GradeTagTone.GOOD -> colors.tagGoodBg to colors.tagGoodText
+        GradeTagTone.SMALL_GOOD -> colors.tagSmallBg to colors.tagSmallText
+        GradeTagTone.BAD -> colors.tagBadBg to colors.tagBadText
+        GradeTagTone.NEUTRAL -> colors.tagNeutralBg to colors.tagNeutralText
+    }
 }
 
 fun HeluoGrade.toTagTone(): GradeTagTone = when (this) {
@@ -77,15 +91,16 @@ fun GradeTag(
     tone: GradeTagTone = gradeTagToneForLabel(text),
     modifier: Modifier = Modifier,
 ) {
+    val (bgColor, fgColor) = tone.themedColors()
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(tone.background)
+            .background(bgColor)
             .padding(horizontal = 7.dp, vertical = 2.dp),
     ) {
         Text(
             text = text,
-            color = tone.foreground,
+            color = fgColor,
             fontFamily = FontFamily.SansSerif,
             fontWeight = FontWeight.SemiBold,
             fontSize = 12.sp,

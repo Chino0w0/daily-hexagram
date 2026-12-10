@@ -23,6 +23,16 @@ class ManifestPermissionAuditTest {
 
         val allowedPermissions = setOf(
             "io.github.mossener.dailyhexagram.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            "android.permission.POST_NOTIFICATIONS",
+            "android.permission.RECEIVE_BOOT_COMPLETED",
+            "android.permission.WAKE_LOCK",
+            "android.permission.ACCESS_NETWORK_STATE",
+            "android.permission.FOREGROUND_SERVICE",
+        )
+
+        val requiredPermissions = setOf(
+            "android.permission.POST_NOTIFICATIONS",
+            "android.permission.RECEIVE_BOOT_COMPLETED",
         )
 
         for ((variant, manifestFile) in manifests) {
@@ -54,6 +64,10 @@ class ManifestPermissionAuditTest {
             assertTrue(
                 "$variant manifest has unexpected permissions: $unexpected (all=$foundPermissions)",
                 unexpected.isEmpty(),
+            )
+            assertTrue(
+                "$variant manifest missing required permissions: ${requiredPermissions - foundPermissions}",
+                foundPermissions.containsAll(requiredPermissions),
             )
 
             val appNodes = doc.getElementsByTagName("application")
