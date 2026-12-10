@@ -42,4 +42,23 @@ node tests/readings.cjs
 node scripts/build.mjs --check
 ```
 
-可选的[浏览器验收脚本](tests/browser_smoke.py)会在独立浏览器配置中逐卦检查四栏与爻辞，并验证查卦、翻爻、跨日期记录和手记刷新。已安装 Python Playwright 与 Chrome 时，运行 `python tests/browser_smoke.py index.html --channel chrome`。以上是在浏览器中验证的交互，Android 原生版和真机验收留在下一阶段。
+可选的[浏览器验收脚本](tests/browser_smoke.py)会在独立浏览器配置中逐卦检查四栏与爻辞，并验证查卦、翻爻、跨日期记录和手记刷新。已安装 Python Playwright 与 Chrome 时，运行 `python tests/browser_smoke.py index.html --channel chrome`。
+
+## Android 工程与单源典籍管线（P0）
+
+Android 工程位于 [`android/`](android/)，与 HTML 原型共享同一份 `src/engine.js` 与 `src/readings.js` 典籍数据：
+
+| 路径 | 职责 |
+| --- | --- |
+| `tools/export_android_assets.mjs` | 零依赖 Node 导出脚本，从 `src/engine.js` 与 `src/readings.js` 生成确定性 UTF-8 JSON，并支持 `--check` 字节比对与数量校验 |
+| `android/app/src/main/assets/hexagrams_v1.json` | 单源导出的 64 卦、384 条爻辞、乾坤用辞与四档/三档标签资源（版本 `v1-2026-12-10`） |
+| `android/core-yi/` | 纯 JVM Kotlin 模块（`:core-yi`，无 Android 依赖），承载卦序、位运算与变换核心 |
+| `android/app/` | Android Compose 应用模块（`:app`，包名 `io.github.mossener.dailyhexagram`，`minSdk = 26`、`compileSdk = 35`、`targetSdk = 35`，零网络权限） |
+
+生成与校验 Android 资源、运行 P0 Gradle 测试与 Debug 构建：
+
+```sh
+node tools/export_android_assets.mjs
+node tools/export_android_assets.mjs --check
+cd android && .\gradlew.bat :core-yi:test :app:testDebugUnitTest :app:assembleDebug
+```
