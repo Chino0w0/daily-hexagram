@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">一日一卦</string>
+    <string name="widget_daily_hexagram_label">今日一卦</string>
+    <string name="widget_daily_hexagram_description">在桌面查看今日卦象、卦画与吉凶简析</string>
 </resources>
